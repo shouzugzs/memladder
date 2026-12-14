@@ -1,15 +1,16 @@
 # Kaggle 结果汇总（自动生成）
 
-- 生成时间（本地）：2026-12-14 21:05:42+0800
+- 生成时间（本地）：2026-12-15 03:14:12+0800
 - 数据来源：`_opt/results.jsonl`（由 `_opt/fetch_results.py` 从 kernel output 的 `eval.json` 解析；同一 ref 以最后一条记录为准）
 - 排序：arm → steps → seed；判定口径：best_val 越低越好，pos_ce 为位置分段 CE。
-- 记录数：41
+- 记录数：43
 
 | arm | steps | seed | best_val | pos_ce | params_m | tok_s | hours | ref |
 |---|---|---|---|---|---|---|---|---|
 | F1C | 2317 | 1 | 3.09757 | [3.1955, 3.2711, 3.0822] | 12.82 | 811 | 6.51 | shouzugzs/vmlm-cpu-combo-f1c-k2317 |
 | F1C | 2600 | 1 | 3.01044 | [3.2849, 3.0769, 2.9791] | 12.56 | 884 | 6.69 | shouzugzs/vmlm-cpu-combo-f1c-e2600 |
 | S0 | 1200 | 2 | 3.59265 | [3.7838, 3.6497, 3.5692] | 12.28 | 794 | 3.44 | shouzugzs/vmlm-cpu-combo-s0-s2 |
+| S0 | 2400 | 2 | 3.19953 | [3.4306, 3.2533, 3.1735] | 12.28 | 930 | 5.88 | shouzugzs/vmlm-cpu-combo-s0-recfix-s2 |
 | S0 | 2400 | 2 | 3.17982 | [3.4228, 3.2290, 3.1536] | 12.28 | 984 | 5.55 | shouzugzs/vmlm-cpu-combo-s0-s2n |
 | S1A | 1200 | 1 | 3.41469 | [3.6102, 3.4687, 3.3913] | 12.30 | 944 | 2.90 | shouzugzs/vmlm-cpu-combo-s1a-e1200 |
 | S1A | 2400 | 1 | 3.05552 | [3.3031, 3.0988, 3.0298] | 12.30 | 835 | 6.54 | shouzugzs/vmlm-cpu-combo-s1a |
@@ -22,6 +23,7 @@
 | S1C | 2400 | 1 | 2.84577 | [3.1458, 2.8909, 2.8158] | 12.30 | 987 | 5.53 | shouzugzs/vmlm-cpu-combo-s1c-lrd |
 | S1C | 2400 | 1 | 2.75330 | [3.0952, 2.7905, 2.7213] | 12.30 | 846 | 6.46 | shouzugzs/vmlm-cpu-combo-s1c-lre |
 | S1C | 2400 | 1 | 3.22285 | [3.4477, 3.2806, 3.1967] | 12.30 | 842 | 6.49 | shouzugzs/vmlm-cpu-combo-s1c-lrh |
+| S1C | 2400 | 1 | 2.67827 | [3.0401, 2.7182, 2.6443] | 12.30 | 910 | 6.00 | shouzugzs/vmlm-cpu-combo-s1c-recfix |
 | S1C | 2400 | 1 | 2.90563 | [3.2056, 2.9465, 2.8763] | 12.30 | 946 | 5.77 | shouzugzs/vmlm-cpu-combo-s1c-wsd |
 | S1C | 2400 | 1 | 2.75559 | [3.0749, 2.8000, 2.7242] | 12.30 | 810 | 6.74 | shouzugzs/vmlm-cpu-combo-s1c-wsd-l6 |
 | S1C | 2400 | 1 | 2.67202 | [3.0377, 2.7180, 2.6368] | 12.30 | 935 | 5.84 | shouzugzs/vmlm-cpu-combo-s1c-wsd-lr24e3 |

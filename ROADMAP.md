@@ -118,7 +118,7 @@
 - **基座评测**：HumanEval+/MBPP+/LiveCodeBench、GSM8K/MATH、CEval/CMMLU、RULER/needle。
 - **成本评测（主战场）**：同硬件 tok/s、每 token FLOPs、状态/KV 显存、128k 上下文显存曲线。
 - **后训练**：直接用 UltraData-SFT-2605 / RL-2609 系；SFT 5–20B token + DPO 小规模；RL 只做代码/数学。
-- **纪律（P107 审计）**：对外数字必须机器可读（`evidence/results.jsonl` 41 条 + `evidence/isoFLOP_E0/` 原始件）；best-vs-best + iso-FLOP/iso-inference；禁止混参数量/混 token 的对比。
+- **纪律（P107 审计）**：对外数字必须机器可读（`evidence/results.jsonl` 43 条 + `evidence/isoFLOP_E0/` 原始件）；best-vs-best + iso-FLOP/iso-inference；禁止混参数量/混 token 的对比。
 
 ---
 
@@ -140,7 +140,7 @@
 3. **跨层共享规模失效**：G2 失守 → 退层型混合，叙事从"架构创新"降为"更省的混合架构"。
 4. **分词切换成本**：BPE 32k 后历史 char 级结论不可直接比，保留 12M char bench 作架构判决基准。
 5. **对手迭代**：Qwen/MiniCPM 半年一版，"1B 打 4–5B / 8B 打 24B"的窗口期短。
-6. **审计遗留**：12M iso-FLOP E0 已补录进机器可读证据并归档原始件（2026-12-14 晚）；T=2048 需注明实际参数口径 r≈1.97/1.89。SSFA recency bug 已修、控制臂运行中；150M GPU smoke 已修待跑（截至 21:25 Kaggle 队列 queued，未实测；见 `evidence/prod100m_gpu_smoke/`）；正式 1.42B token 训练与 prior work 对照仍待做。
+6. **审计遗留**：12M iso-FLOP E0 已补录进机器可读证据并归档原始件（2026-12-14 晚）；T=2048 需注明实际参数口径 r≈1.97/1.89。SSFA recency bug 已修；两条 Kaggle 控制臂相对旧基线 Δ+0.0063/+0.0197（均略差、单 seed、未超噪声，未显示修复收益；本地 2 条补充臂复核中）；150M GPU smoke 已修待跑（截至 2026-12-15 03:15 Kaggle 队列 queued，未实测；见 `evidence/prod100m_gpu_smoke/`）；正式 1.42B token 训练与 prior work 对照仍待做。
 
 ---
 

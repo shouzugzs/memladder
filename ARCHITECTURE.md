@@ -31,7 +31,7 @@
 |---|---|---|---|
 | **StateMix** | 对角门控线性递归：`s_t = a_t ⊙ s_{t-1} + (1-a_t) ⊙ W x_t`，`a_t = exp(-softplus(w_d x_t)·A)`；块内用 `scan_affine` 向量化 | O(d) | 每 token 一次，深度 0 |
 | **HoloScan** | 联想记忆：固定随机 ±1 码作 key（prev-token id），`S ← dec·S + η·code⊗v`，读 = `code·S`；分块向量化，与逐 token 循环数值等价 1e-6 | O(dc·dv)=96×32 | 每 token 一次，深度 0 |
-| **SSFA** | 稀疏精确读：每个 query 块对**全部**历史做显著性打分（只打分不物化 T×T），取 top-64 个真实位置做内容注意力；含 recency bias 与可学显著偏置。⚠️ 真实文本上未成立；历史实现 recency 距离项恒为 0（bug 已修，控制臂运行中）；历史 12M 数字=SSFA-without-recency | — | 中层一次 |
+| **SSFA** | 稀疏精确读：每个 query 块对**全部**历史做显著性打分（只打分不物化 T×T），取 top-64 个真实位置做内容注意力；含 recency bias 与可学显著偏置。⚠️ 真实文本上未成立；历史实现 recency 距离项恒为 0（bug 已修）；两条 Kaggle 控制臂 `s1c_recfix`/`s0_recfix_s2` 相对旧基线 Δ+0.0063/+0.0197（均略差、单 seed、未超噪声），**修复未显示收益**；历史 12M 数字=SSFA-without-recency | — | 中层一次 |
 
 设计意图上三者互补：StateMix 管"长期累积"，HoloScan 管"单跳精确复制"（induction head 那一类），SSFA 管"尖峰检索"。**注意：SSFA 是"读一次"，不是"每层都读"；但其有效性在真实文本上未成立，历史 recency 项也从未生效，不能作为已验证贡献。**
 
@@ -79,7 +79,7 @@
 两套形态共享同一套结论：**状态层管长期、少量注意力层管精确读、其余算力给 FFN**。
 **3:1 这个比例不是拍脑袋**：12M 剂量扫描 12G 2.940 / **9G3A 2.822** / 6G6A 2.879 / 12A 2.489，3:1 是 GDN 栈内的最优点。
 
-> **核验状态（2026-12-14 晚）**：GPU smoke 修复已提交，截至 21:25 仍在 Kaggle GPU 队列 queued（**未实测**）；修复链/配置/代码哈希见 `evidence/prod100m_gpu_smoke/`，实测结果待补。下面 §7 的 150M 从零仍待算力。
+> **核验状态（2026-12-15 03:15）**：GPU smoke 修复已提交，截至 03:15 仍在 Kaggle GPU 队列 queued（**未实测**）；修复链/配置/代码哈希见 `evidence/prod100m_gpu_smoke/`，实测结果待补。下面 §7 的 150M 从零仍待算力。
 
 ## 7. 下一步要验证的（等算力）
 
