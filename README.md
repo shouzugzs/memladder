@@ -84,3 +84,7 @@ project/
 2. 100M 上目前是负结果（3:1 混合 2.1410 vs 1.9104），且参数/token 不齐，需统一配方重跑；
 3. "跨层共享"目前只有 12M 证据，规模化未验证；
 4. 逐 token 门控的对照实现（GDN-v2）在高 LR 下发散，数值稳定性待修。
+
+## 9. 许可
+
+本仓库代码与文档以 **MPL-2.0**（Mozilla Public License 2.0）发布，全文见 [LICENSE](LICENSE)，集中通知与说明见 [LICENSE-NOTICE](LICENSE-NOTICE)。
