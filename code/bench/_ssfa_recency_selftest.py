@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """P111 SSFA recency 距离修复的最小 CPU 自测（不训练、不联网、不写结果文件）。
 
-用法（在 D:\\czsai\\vmlm 下）:
-    python _opt\\_ssfa_recency_selftest.py
+用法（在 mk_cpu_combo.py 同目录）:
+    python _ssfa_recency_selftest.py
 
 做法:
   1. 从 mk_cpu_combo.py 的 BODY 模板原样 exec 出修复后的 SSFAChunked（不复制实现）；

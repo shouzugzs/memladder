@@ -23,7 +23,7 @@ import subprocess
 import sys
 import time
 
-ROOT = r"D:\czsai\vmlm"
+ROOT = os.environ.get("MEMLADDER_ROOT", os.getcwd())
 
 BODY = r'''
 import glob

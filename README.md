@@ -9,7 +9,7 @@
 
 主流大模型每层都放一个序列混合器（注意力/SSM），同一份"把别处信息搬过来"的活被重复算了 12–16 遍。
 **忆阶把序列混合压到深度 0 算一次，之后每层只用两个可学标量读取同一份记忆读出，深度全部留给 FFN。**
-结果：每 token 算力（名义口径）降到同等 Transformer 的 **1/1.5**，而 12M 上仍优于"逐层 GDN 混合栈"（同参数、同配方：**2.689 vs 2.822**，每 token **74.3 vs ≈84.9 MFLOP**；是整套配置对比，不是单变量共享消融，见 §3 脚注）。
+结果：每 token 算力（名义口径）降到同等 Transformer 的 **1/1.5**，而 12M 上仍优于"逐层 GDN 混合栈"（同参数、同配方：忆阶 **2.689 / 74.3 MFLOP/tok** vs 逐层 GDN **2.822 / ≈84.9 MFLOP/tok**；是整套配置对比，不是单变量共享消融，见 §3 脚注）。
 
 ## 2. 架构（详见 `ARCHITECTURE.md`）
 
@@ -26,6 +26,7 @@ x0 ──► [StateMix 长期状态] ─┬─► A ──► 每层: x = x + α
 
 > **证据入口**：`evidence/results.jsonl` 共 **41 条** = 35 条主 bench + 6 条 iso-FLOP E0 补录（4 条判定臂 + 2 条基准；原始 eval/日志/MANIFEST 见 `evidence/isoFLOP_E0/`）。`evidence/results_summary.md` 是汇总。
 > **成本口径（审计后补注）**：T=1024 的 r=1.50 用名义参数 12.30M vs 12.33M，成立。T=2048 的“r=2.01”沿用固定名义参数表（S1C 12.30M / F1C 12.56M）；但 `eval.json` 实测参数量为 S1C **12.56M** / F1C **12.82M** / T0s 12.33M（位置参数随 T 增加 0.262M）。按实际参数复算 r≈**1.97 / 1.89**，总 FLOPs 比基准多约 +2.1% / +2.2%（F1C@2317 步数按 77.4 而非 77.6 计）。**4/4 PASS 方向不变（−0.68 nats 远超 2% 成本差）**，详见 `evidence/isoFLOP_E0/README.md`。
+> **74.3 / 111.7 怎么来（解析口径，纸面近似）**：训练 FLOPs≈前向×3。T=1024、D=256、L=12：S1C = 6P(12.30M)=**73.80** + SSFA `3·(2·T·dk+4·k·D)`=**0.393** + holo **0.068** = **74.26≈74.3**；T0s = 6P(12.33M)=**73.98** + 全注意力 `3·4·T·D·L`=**37.75** = **111.73≈111.7**。S1C **没有逐层全注意力**，不能把全注意力项加到 S1C 上。`6P` 为统一纸面近似（embedding 查找按 0 计、但参数计入 P）；复算脚本见 `evidence/isoFLOP_E0/flops_analysis.py` 与 `evidence/isoFLOP_E0/README.md` §3。
 
 | # | 主张 | 数字 |
 |---|---|---|
@@ -68,6 +69,7 @@ x0 ──► [StateMix 长期状态] ─┬─► A ──► 每层: x = x + α
 ## 6. 复现
 
 ```bash
+# 在仓库根目录（project/）运行；生成器 ROOT 默认取当前目录，可用 MEMLADDER_ROOT 覆盖
 python code/bench/mk_cpu_combo.py S1C env="HK_SCHED=wsd;HK_LR=1.2e-3" steps=2400   # 12M 单臂（CPU ~5h）
 python code/bench/_ssfa_recency_selftest.py                                       # recency 修复最小自测（exit 0；旧实现见 git 68cb4f8）
 python code/bench/ledger.py                                                        # 前人 Ledger 对照的最小实现（仅对照）
@@ -94,7 +96,7 @@ project/
 
 1. iso-FLOP 优势只在 **9.8–19.7M token 窗口**实测（单 seed、解析 FLOPs）；T=2048 按实际参数量 r≈1.97/1.89；斜率是否持续需 4 点预算梯子（需算力）；
 2. 100M 上目前是负结果（3:1 混合 2.1410 vs 1.9104），但参数/token/注意力配比三混杂，**不可归因**，需统一配方重跑；
-3. "跨层共享"目前只有 12M 证据、且同配方对照不是单变量消融；规模化未验证。最接近的 prior work 是 uTTT / LPT / Reuse Transformers / LISA / Perceiver / DenseFormer，**不能宣称首创**（见 `RELATED_WORK.md`）；
+3. "跨层共享"目前只有 12M 证据、且同配方对照不是单变量消融；规模化未验证。最接近的 prior work 是 uTTT / LPT / Reuse Transformers / LISA / Perceiver / DenseFormer，**不能宣称首创**（见 `RELATED_WORK.md`）；`corpus/` 下三个数据准备脚本仍保留本机绝对路径，迁移时需改路径（不影响 bench 复现）；
 4. SSFA 真实文本未成立；历史 recency 项从未生效（已修，控制臂运行中）。修复前的 27 条 SSFA 记录（23 主 bench + 4 E0）只能读作 SSFA-without-recency；
 5. 逐 token 门控的对照实现（GDN-v2）在高 LR 下发散（NaN），数值稳定性待修；
 6. 150M 目前只验证到 CPU 全尺寸单步；GPU smoke 已修待跑（截至 21:25 Kaggle GPU 队列 queued，未实测），尚未开始正式 1.42B token 训练。
