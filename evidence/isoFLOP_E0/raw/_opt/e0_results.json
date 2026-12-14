@@ -1,0 +1,482 @@
+{
+ "generated_at": "2026-12-12 02:02:57+0800",
+ "rules": {
+  "direction": "best_val 越低越好；差值 = 臂 − 对照（负数 = 我们赢）",
+  "t1024": {
+   "ref_tag": "t0s_e1800",
+   "test_tags": [
+    "s1c_e2705",
+    "f1c_e2600"
+   ],
+   "condition": "best_val(tag) < best_val(t0s_e1800)"
+  },
+  "t2048": {
+   "ref_val": 3.7777,
+   "test_tags": [
+    "s1c_k2409",
+    "f1c_k2317"
+   ],
+   "condition": "best_val(tag) < 3.7777"
+  }
+ },
+ "flops_tok_mflop": {
+  "T0s": {
+   "1024": 111.7,
+   "2048": 149.5
+  },
+  "S1C": {
+   "1024": 74.3,
+   "2048": 74.5
+  },
+  "F1C": {
+   "1024": 77.4,
+   "2048": 77.6
+  }
+ },
+ "counts": {
+  "tracked": 5,
+  "complete": 5,
+  "running": 0,
+  "queued": 0,
+  "unknown": 0,
+  "with_eval": 5
+ },
+ "arms": [
+  {
+   "tag": "t0s_e1800",
+   "slug": "shouzugzs/vmlm-cpu-combo-t0s-e1800",
+   "arm": "T0s",
+   "T": 1024,
+   "steps": 1800,
+   "role": "baseline",
+   "flops_tok_mflop": 111.7,
+   "status": "complete",
+   "status_error": null,
+   "eval_json": "kaggle/out_e0_t0s_e1800/eval.json",
+   "log_file": "_opt/logs_kaggle/e0_t0s_e1800.log",
+   "best_val": 3.2588000893592834,
+   "tok_s": 999,
+   "hours": 4.1,
+   "params_m": 12.33,
+   "copy": {
+    "le64": 0.2347,
+    "65_256": 0.2568,
+    "gt256": 0.2326
+   },
+   "evals": [
+    {
+     "step": 200,
+     "val": 5.37113
+    },
+    {
+     "step": 400,
+     "val": 4.46313
+    },
+    {
+     "step": 600,
+     "val": 3.98111
+    },
+    {
+     "step": 800,
+     "val": 3.69546
+    },
+    {
+     "step": 1000,
+     "val": 3.52827
+    },
+    {
+     "step": 1200,
+     "val": 3.41165
+    },
+    {
+     "step": 1400,
+     "val": 3.32873
+    },
+    {
+     "step": 1600,
+     "val": 3.28484
+    },
+    {
+     "step": 1800,
+     "val": 3.2588
+    }
+   ],
+   "errors": [],
+   "pending_notes": []
+  },
+  {
+   "tag": "s1c_e2705",
+   "slug": "shouzugzs/vmlm-cpu-combo-s1c-e2705",
+   "arm": "S1C",
+   "T": 1024,
+   "steps": 2705,
+   "role": "test",
+   "flops_tok_mflop": 74.3,
+   "status": "complete",
+   "status_error": null,
+   "eval_json": "kaggle/out_e0_s1c_e2705/eval.json",
+   "log_file": "_opt/logs_kaggle/e0_s1c_e2705.log",
+   "best_val": 3.012000173330307,
+   "tok_s": 1075,
+   "hours": 5.73,
+   "params_m": 12.3,
+   "copy": {
+    "le64": 0.2691,
+    "65_256": 0.2965,
+    "gt256": 0.2606
+   },
+   "evals": [
+    {
+     "step": 200,
+     "val": 4.47526
+    },
+    {
+     "step": 400,
+     "val": 3.99448
+    },
+    {
+     "step": 600,
+     "val": 3.73399
+    },
+    {
+     "step": 800,
+     "val": 3.55796
+    },
+    {
+     "step": 1000,
+     "val": 3.41884
+    },
+    {
+     "step": 1200,
+     "val": 3.32545
+    },
+    {
+     "step": 1400,
+     "val": 3.23999
+    },
+    {
+     "step": 1600,
+     "val": 3.17629
+    },
+    {
+     "step": 1800,
+     "val": 3.12501
+    },
+    {
+     "step": 2000,
+     "val": 3.07852
+    },
+    {
+     "step": 2200,
+     "val": 3.05209
+    },
+    {
+     "step": 2400,
+     "val": 3.0362
+    },
+    {
+     "step": 2600,
+     "val": 3.01578
+    },
+    {
+     "step": 2705,
+     "val": 3.012
+    }
+   ],
+   "errors": [],
+   "pending_notes": []
+  },
+  {
+   "tag": "f1c_e2600",
+   "slug": "shouzugzs/vmlm-cpu-combo-f1c-e2600",
+   "arm": "F1C",
+   "T": 1024,
+   "steps": 2600,
+   "role": "test",
+   "flops_tok_mflop": 77.4,
+   "status": "complete",
+   "status_error": null,
+   "eval_json": "kaggle/out_e0_f1c_e2600/eval.json",
+   "log_file": "_opt/logs_kaggle/e0_f1c_e2600.log",
+   "best_val": 3.010439097881317,
+   "tok_s": 884,
+   "hours": 6.69,
+   "params_m": 12.56,
+   "copy": {
+    "le64": 0.27,
+    "65_256": 0.2986,
+    "gt256": 0.2559
+   },
+   "evals": [
+    {
+     "step": 200,
+     "val": 4.49708
+    },
+    {
+     "step": 400,
+     "val": 3.99694
+    },
+    {
+     "step": 600,
+     "val": 3.7426
+    },
+    {
+     "step": 800,
+     "val": 3.55592
+    },
+    {
+     "step": 1000,
+     "val": 3.42169
+    },
+    {
+     "step": 1200,
+     "val": 3.3209
+    },
+    {
+     "step": 1400,
+     "val": 3.23197
+    },
+    {
+     "step": 1600,
+     "val": 3.17021
+    },
+    {
+     "step": 1800,
+     "val": 3.11541
+    },
+    {
+     "step": 2000,
+     "val": 3.06571
+    },
+    {
+     "step": 2200,
+     "val": 3.04211
+    },
+    {
+     "step": 2400,
+     "val": 3.02673
+    },
+    {
+     "step": 2600,
+     "val": 3.01044
+    }
+   ],
+   "errors": [],
+   "pending_notes": []
+  },
+  {
+   "tag": "s1c_k2409",
+   "slug": "shouzugzs/vmlm-cpu-combo-s1c-k2409",
+   "arm": "S1C",
+   "T": 2048,
+   "steps": 2409,
+   "role": "test",
+   "flops_tok_mflop": 74.5,
+   "status": "complete",
+   "status_error": null,
+   "eval_json": "kaggle/out_e0_s1c_k2409/eval.json",
+   "log_file": "_opt/logs_kaggle/e0_s1c_k2409.log",
+   "best_val": 3.0976116061210632,
+   "tok_s": 898,
+   "hours": 6.11,
+   "params_m": 12.56,
+   "copy": {
+    "le64": 0.2625,
+    "65_256": 0.2775,
+    "gt256": 0.2322
+   },
+   "evals": [
+    {
+     "step": 200,
+     "val": 4.54917
+    },
+    {
+     "step": 400,
+     "val": 4.01206
+    },
+    {
+     "step": 600,
+     "val": 3.74592
+    },
+    {
+     "step": 800,
+     "val": 3.56722
+    },
+    {
+     "step": 1000,
+     "val": 3.45239
+    },
+    {
+     "step": 1200,
+     "val": 3.36853
+    },
+    {
+     "step": 1400,
+     "val": 3.27677
+    },
+    {
+     "step": 1600,
+     "val": 3.21377
+    },
+    {
+     "step": 1800,
+     "val": 3.1638
+    },
+    {
+     "step": 2000,
+     "val": 3.13048
+    },
+    {
+     "step": 2200,
+     "val": 3.11191
+    },
+    {
+     "step": 2400,
+     "val": 3.09845
+    },
+    {
+     "step": 2409,
+     "val": 3.09761
+    }
+   ],
+   "errors": [],
+   "pending_notes": []
+  },
+  {
+   "tag": "f1c_k2317",
+   "slug": "shouzugzs/vmlm-cpu-combo-f1c-k2317",
+   "arm": "F1C",
+   "T": 2048,
+   "steps": 2317,
+   "role": "test",
+   "flops_tok_mflop": 77.6,
+   "status": "complete",
+   "status_error": null,
+   "eval_json": "kaggle/out_e0_f1c_k2317/eval.json",
+   "log_file": "_opt/logs_kaggle/e0_f1c_k2317.log",
+   "best_val": 3.0975667536258698,
+   "tok_s": 811,
+   "hours": 6.51,
+   "params_m": 12.82,
+   "copy": {
+    "le64": 0.2639,
+    "65_256": 0.2773,
+    "gt256": 0.2333
+   },
+   "evals": [
+    {
+     "step": 200,
+     "val": 4.54947
+    },
+    {
+     "step": 400,
+     "val": 3.99351
+    },
+    {
+     "step": 600,
+     "val": 3.74981
+    },
+    {
+     "step": 800,
+     "val": 3.56846
+    },
+    {
+     "step": 1000,
+     "val": 3.45452
+    },
+    {
+     "step": 1200,
+     "val": 3.35586
+    },
+    {
+     "step": 1400,
+     "val": 3.26874
+    },
+    {
+     "step": 1600,
+     "val": 3.20531
+    },
+    {
+     "step": 1800,
+     "val": 3.15391
+    },
+    {
+     "step": 2000,
+     "val": 3.12244
+    },
+    {
+     "step": 2200,
+     "val": 3.1062
+    },
+    {
+     "step": 2317,
+     "val": 3.09757
+    }
+   ],
+   "errors": [],
+   "pending_notes": []
+  }
+ ],
+ "decisions": {
+  "t1024": {
+   "group": "T=1024",
+   "ref_tag": "t0s_e1800",
+   "ref_val": 3.2588000893592834,
+   "ref_ready": true,
+   "rows": [
+    {
+     "tag": "s1c_e2705",
+     "arm": "S1C",
+     "best_val": 3.012000173330307,
+     "ref": 3.2588000893592834,
+     "ref_tag": "t0s_e1800",
+     "delta": -0.24679991602897644,
+     "verdict": "PASS",
+     "reason": null
+    },
+    {
+     "tag": "f1c_e2600",
+     "arm": "F1C",
+     "best_val": 3.010439097881317,
+     "ref": 3.2588000893592834,
+     "ref_tag": "t0s_e1800",
+     "delta": -0.2483609914779663,
+     "verdict": "PASS",
+     "reason": null
+    }
+   ],
+   "verdict": "PASS"
+  },
+  "t2048": {
+   "group": "T=2048",
+   "ref_tag": "T0s@T=2048（已测）",
+   "ref_val": 3.7777,
+   "ref_ready": true,
+   "rows": [
+    {
+     "tag": "s1c_k2409",
+     "arm": "S1C",
+     "best_val": 3.0976116061210632,
+     "ref": 3.7777,
+     "ref_tag": "T0s@T=2048（已测）",
+     "delta": -0.6800883938789366,
+     "verdict": "PASS",
+     "reason": null
+    },
+    {
+     "tag": "f1c_k2317",
+     "arm": "F1C",
+     "best_val": 3.0975667536258698,
+     "ref": 3.7777,
+     "ref_tag": "T0s@T=2048（已测）",
+     "delta": -0.6801332463741301,
+     "verdict": "PASS",
+     "reason": null
+    }
+   ],
+   "verdict": "PASS"
+  },
+  "overall": "PASS"
+ },
+ "overall": "PASS"
+}

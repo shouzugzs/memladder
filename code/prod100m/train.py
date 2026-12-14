@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""prod100m/train.py -- 100M 参数 Python 代码语言模型，单文件、纯 PyTorch、CPU/GPU 通用。
+"""prod100m/train.py -- ≈150M（实测 149.72M）参数 Python 代码语言模型，单文件、纯 PyTorch、CPU/GPU 通用。
 
 设计目标
 --------
 * **单文件、零依赖**：除 numpy / torch 外不 import 任何本地模块，scp 上传后 `python train.py` 直接跑。
-* **CPU 可先验证、加速卡原样跑**：DEVICE=cuda 时走 bf16 autocast（海光 DTK 上 torch.cuda 接口可用），
-  DEVICE=cpu 时走 fp32；两者共用同一条代码路径（只有 autocast / 非有限值跳过更新两处分支）。
+* **CPU 可先验证、加速卡原样跑**：DEVICE=cuda 时走 DTYPE autocast（默认 bf16；T4/P100 等无原生 bf16
+  的卡用 DTYPE=fp16，并自动启用 GradScaler）；DEVICE=cpu 时走 fp32；两者共用同一条代码路径
+  （只有 autocast / loss scaling / 非有限值跳过更新三处分叉）。
 * **架构 = P101 定稿配方**：16 层、d=768、FFN hid=2048、12 头、层型混合 3:1
   （`PAT="G G G A"` 重复 4 次 = 12 层门控线性注意力状态混合器 + 4 层 SWA 滑窗注意力），
   可学位置嵌入 + attention sink（BOS 可学向量，见 LM._forward）。
@@ -43,7 +44,7 @@ TOKENS=0                # 覆盖 STEPS 的计算（TOKENS // (SEQ*BS*ACC) 向上
 NTHREADS=0              # 0=用 torch 默认（建议 SCNet 上显式给满核数）
 OUT=eval.json           # 汇总输出路径
 COMPILE=0               # 1=torch.compile（DTK 上慎用）
-DTYPE=bf16              # DEVICE=cuda 时的 autocast dtype：bf16|fp16
+DTYPE=bf16              # DEVICE=cuda 时的 autocast dtype：bf16|fp16（fp16 自动启用 GradScaler）
 """
 import json
 import math
@@ -126,6 +127,7 @@ if DEVICE.startswith("cuda"):
         DEVICE = "cpu"
 IS_CUDA = DEVICE.startswith("cuda")
 AMP_DTYPE = torch.bfloat16 if _env("DTYPE", "bf16").lower() in ("bf16", "bfloat16") else torch.float16
+USE_SCALER = IS_CUDA and AMP_DTYPE is torch.float16
 DEV = torch.device(DEVICE if IS_CUDA else "cpu")
 if NTHREADS > 0:
     torch.set_num_threads(NTHREADS)
@@ -288,12 +290,18 @@ def _sink_attn(q, k, v, mask, sink):
     """自带 attention sink 的掩码因果注意力（手写 softmax，等价于给每头多加一个 logit 恒为 0 的 key）。
     多出来的概率质量流向可学 sink value（`SWAMix.sink`），对应 "attention sinks" 里
     "多余注意力倒给一个固定位置" 的机制；sink 初值 0 → 初始行为与普通 softmax 注意力一致。"""
-    s = torch.einsum("bhqd,bhkd->bhqk", q, k) / math.sqrt(q.shape[-1])
-    s = s.masked_fill(~mask.view(1, 1, *mask.shape), -1e9)
-    s0 = torch.zeros(*s.shape[:-1], 1, device=s.device, dtype=s.dtype)
-    p = torch.softmax(torch.cat([s, s0], -1), -1)
-    y = torch.einsum("bhqk,bhkd->bhqd", p[..., :-1], v)
-    return y + p[..., -1:].squeeze(-1).unsqueeze(-1) * sink
+    # attention logits/softmax 在 fp32 里算：fp16 autocast 下 -1e9 掩码会溢出 Half（T4 上实测），
+    # 且 fp32 softmax 更稳。必须显式关掉内层 autocast，否则 einsum 仍会被降成 fp16。
+    # 输出 dtype 再转回 q.dtype（调用方 y 的缓冲 dtype）。
+    with torch.autocast(device_type=q.device.type, enabled=False):
+        s = torch.einsum("bhqd,bhkd->bhqk", q.float(), k.float()) / math.sqrt(q.shape[-1])
+        s = s.masked_fill(~mask.view(1, 1, *mask.shape), -1e9)
+        s0 = torch.zeros(*s.shape[:-1], 1, device=s.device, dtype=torch.float32)
+        p = torch.softmax(torch.cat([s, s0], -1), -1)
+        vf = v.float()
+        y = torch.einsum("bhqk,bhkd->bhqd", p[..., :-1], vf)
+        y = y + p[..., -1:].squeeze(-1).unsqueeze(-1) * sink.float()
+    return y.to(q.dtype)
 
 
 class MixLayer(nn.Module):
@@ -554,6 +562,10 @@ def main():
         TRAIN_BIN, n_train, hi, VAL_BIN if os.path.exists(VAL_BIN) else "-", len(vidx), tok_per_step))
     log("[model] params=%.2fM  (emb=%.2fM tied)  gdn_dim=%d chunk=%d" % (
         nparam / 1e6, V * D / 1e6, gdn_dim(), chunk_size()))
+    if IS_CUDA:
+        _props = torch.cuda.get_device_properties(0)
+        log("[gpu] %s | total=%.2fGB | cc=%d.%d" % (
+            torch.cuda.get_device_name(0), _props.total_memory / 1e9, _props.major, _props.minor))
 
     # AdamW 分组：矩阵参数 weight_decay=0.1；1 维参数（norm 权重、A、门控偏置、sink 等）不衰减
     decay = [p for n, p in model.named_parameters() if p.requires_grad and p.dim() >= 2]
@@ -561,6 +573,16 @@ def main():
     opt = torch.optim.AdamW([{"params": decay, "weight_decay": 0.1},
                              {"params": nodecay, "weight_decay": 0.0}],
                             lr=LR, betas=(0.9, 0.95), eps=1e-8)
+    # fp16 训练需要动态 loss scaling（T4 等无原生 bf16 的卡）；bf16 不需要，CPU 不启用。
+    scaler = None
+    if USE_SCALER:
+        try:
+            scaler = torch.amp.GradScaler("cuda", enabled=True)
+        except Exception:
+            scaler = torch.cuda.amp.GradScaler(enabled=True)
+    scaler_on = bool(scaler is not None and scaler.is_enabled())
+    if IS_CUDA:
+        torch.cuda.reset_peak_memory_stats()
 
     # ---- 续跑 ----
     start_step = 1
@@ -597,22 +619,37 @@ def main():
             with torch.autocast(device_type="cuda", dtype=AMP_DTYPE, enabled=IS_CUDA):
                 logits = model(x)
                 loss = F.cross_entropy(logits.reshape(-1, V), y.reshape(-1))
-            (loss / ACC).backward()
+            if scaler_on:
+                scaler.scale(loss / ACC).backward()
+            else:
+                (loss / ACC).backward()
             loss_acc += float(loss.detach())
             del logits, loss, x, y
         loss_val = loss_acc / ACC
+        if scaler_on:
+            scaler.unscale_(opt)
         gnorm = torch.nn.utils.clip_grad_norm_(model.parameters(), CLIP)
         bad = (not math.isfinite(loss_val)) or (not torch.isfinite(gnorm))
         if bad:
             # fp16/bf16 偶发溢出：丢弃本步梯度，不更新参数（bf16 一般不会触发）
             log("[warn] step %d 非有限值 loss=%s gnorm=%s -> skip update" % (st, loss_val, float(gnorm)))
+            if scaler_on:
+                scaler.update()          # 若 unscale_ 发现 inf，update() 会下调 scale
             opt.zero_grad(set_to_none=True)
+        elif scaler_on:
+            scaler.step(opt)
+            scaler.update()
         else:
             opt.step()
         seen += tok_per_step
         if st % LOG_EVERY == 0 or st == start_step:
-            log("[log %d/%d] lr=%.3e loss=%.4f | tok/s %.0f" % (
-                st, end_step, lr, loss_val, seen / max(1e-9, time.time() - t_tr)))
+            if IS_CUDA:
+                log("[log %d/%d] lr=%.3e loss=%.4f | tok/s %.0f | mem alloc %.2fGB peak %.2fGB" % (
+                    st, end_step, lr, loss_val, seen / max(1e-9, time.time() - t_tr),
+                    torch.cuda.memory_allocated() / 1e9, torch.cuda.max_memory_allocated() / 1e9))
+            else:
+                log("[log %d/%d] lr=%.3e loss=%.4f | tok/s %.0f" % (
+                    st, end_step, lr, loss_val, seen / max(1e-9, time.time() - t_tr)))
         if CKPT and (st % CKPT_EVERY == 0 or st == end_step or (time.time() - last_ckpt_t) > 600):
             save_ckpt(CKPT, model, opt, st, best, best_step, elapsed0 + time.time() - t_tr, seen)
             last_ckpt_t = time.time()
@@ -633,6 +670,7 @@ def main():
             break
 
     # ---- 收尾：保证有一份 val 数 ----
+    t_loop_end = time.time()
     if st == start_step - 1 or truncated:
         vl = evaluate(model, vtoks, vidx)
         if vl < best:
@@ -647,6 +685,13 @@ def main():
         params_m=round(nparam / 1e6, 3), params=int(nparam), seen_tokens=int(seen),
         config=config_dict(), device=DEVICE,
         amp=("bf16" if AMP_DTYPE is torch.bfloat16 else "fp16") if IS_CUDA else "off",
+        scaler=scaler_on,
+        gpu_name=(torch.cuda.get_device_name(0) if IS_CUDA else None),
+        gpu_total_gb=(round(torch.cuda.get_device_properties(0).total_memory / 1e9, 3) if IS_CUDA else None),
+        gpu_capability=(list(torch.cuda.get_device_capability(0)) if IS_CUDA else None),
+        train_tok_s=(round(seen / max(1e-9, t_loop_end - t_tr)) if seen > seen0 else 0),
+        peak_alloc_gb=round(torch.cuda.max_memory_allocated() / 1e9, 3) if IS_CUDA else None,
+        peak_reserved_gb=round(torch.cuda.max_memory_reserved() / 1e9, 3) if IS_CUDA else None,
         data=dict(train_bin=TRAIN_BIN, val_bin=VAL_BIN if os.path.exists(VAL_BIN) else None,
                   train_tokens=int(n_train), val_tokens=int(vhi), val_windows=int(len(vidx)),
                   val_seed=7),

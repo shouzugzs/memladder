@@ -1,0 +1,66 @@
+{
+  "status": "queued_unmeasured",
+  "as_of": "2026-12-14 21:25 +0800",
+  "kaggle_ref_primary": "shouzugzs/vmlm-prod100m-smoke-c",
+  "kaggle_ref_original": "shouzugzs/vmlm-prod100m-smoke",
+  "requested_machine_shape": "NvidiaTeslaP100",
+  "gpu_memory_reported_on_oom_gb": 14.56,
+  "model": {
+    "name": "prod100m",
+    "params_m": 149.718,
+    "layers": 16,
+    "pattern": ["G", "G", "G", "A", "G", "G", "G", "A", "G", "G", "G", "A", "G", "G", "G", "A"],
+    "d": 768,
+    "hid": 2048,
+    "heads": 12,
+    "gdn_dim": 128,
+    "chunk": 64,
+    "swa_win": 128,
+    "vocab": 9403,
+    "seq": 1024,
+    "tied_emb": true,
+    "learned_pos": true
+  },
+  "smoke_env": {
+    "DEVICE": "cuda",
+    "BS": 2,
+    "ACC": 4,
+    "DTYPE": "fp16",
+    "SEQ": 1024,
+    "LR": 0.0004,
+    "MIN_LR": 0.00003,
+    "SCHED": "wsd",
+    "SMOKE": 20,
+    "LOG_EVERY": 5,
+    "EVAL_EVERY": 20,
+    "CKPT_EVERY": 20,
+    "CKPT": "/kaggle/working/ckpt_smoke.pt",
+    "OUT": "/kaggle/working/smoke.json"
+  },
+  "tokens_per_step": 8192,
+  "data": {
+    "kernel_source": "shouzugzs/vmlm-code-ids-prep",
+    "train_u16_tokens": 1421374609,
+    "val_u16_size_note": "55 MB (K1 log)",
+    "val_windows": 8
+  },
+  "code_sha256": {
+    "trainer_local": "28e3fba196d9b081e4d611f3d63eabfd1d597bcb56e0493ea40a51753e6dda5c",
+    "k2_smoke_v8_train_py": "607c91a18a8bf837df24bddfc74bc791e3eedc5265eaf6b54df94a35dc258816",
+    "k2_smoke_c_v9_train_py": "a172e78cb7798e436d88f27ccdd9b3146bb1fe925124e70841fccccc8cd099fc"
+  },
+  "local_cpu_checks": {
+    "full_model_one_step_fp32": {
+      "params_m": 149.718,
+      "seq": 1024,
+      "bs": 1,
+      "acc": 1,
+      "loss": 9.3153,
+      "val_loss": 9.295868992805481,
+      "val_bpc": 13.41110409667395
+    },
+    "tiny_two_step": "pass (LAYERS=2,D=64,HID=128,HEADS=4,GDN_DIM=16,SEQ=32,BS=2,ACC=2,PAT=GA; loss finite; ckpt saved)",
+    "sink_attn_fp16_autocast_cpu": "finite, returns float16"
+  },
+  "gpu_measured": null
+}

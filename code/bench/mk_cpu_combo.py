@@ -682,7 +682,7 @@ class SSFAChunked(nn.Module):
             sal = (qs[:, s:e] @ ks.transpose(1, 2)) / math.sqrt(dk)
             if self.use_rec:
                 idx = torch.arange(T, device=x.device)
-                dist = (idx.view(1, T) - idx[s:e].view(be, 1)).clamp(min=0).float()
+                dist = (idx[s:e].view(be, 1) - idx.view(1, T)).clamp(min=0).float()
                 sal = sal - slope * dist
             t = torch.arange(s, s + be, device=x.device).view(be, 1)
             i = torch.arange(T, device=x.device).view(1, T)
@@ -742,7 +742,7 @@ class SSFAChunked(nn.Module):
             be = e - s
             sal = (qs[:, s:e] @ ks.transpose(1, 2)) / math.sqrt(dk)
             if self.use_rec:
-                dist = (idx.view(1, T) - idx[s:e].view(be, 1)).clamp(min=0).float()
+                dist = (idx[s:e].view(be, 1) - idx.view(1, T)).clamp(min=0).float()
                 sal = sal - slope * dist
             t = torch.arange(s, s + be, device=x.device).view(be, 1)
             i = idx.view(1, T)

@@ -1,0 +1,63 @@
+[env] arm=F1C trans=False ssfa=True local=True holo=True hid=1024 seq=1024 steps=2600 seed=1
+[model] params=12.56M
+/kaggle/src/script.py:756: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  auxv = float(aux)
+[log   100/ 2600] lr=3.00e-04 loss=5.5574 aux=0.2515 | 873 tok/s
+[log   200/ 2600] lr=2.99e-04 loss=4.4713 aux=0.2034 | 884 tok/s
+[eval] step 200 val 4.49708 pos_ce [4.6045, 4.5325, 4.4834] copy {'le64': 0.2298, '65_256': 0.2256, 'gt256': 0.2189} n {'le64': 30418, '65_256': 12693, 'gt256': 4677}
+[log   300/ 2600] lr=2.96e-04 loss=3.8999 aux=0.1637 | 879 tok/s
+[log   400/ 2600] lr=2.91e-04 loss=4.4883 aux=0.1722 | 870 tok/s
+[eval] step 400 val 3.99694 pos_ce [4.1484, 4.0424, 3.9783] copy {'le64': 0.2245, '65_256': 0.2381, 'gt256': 0.2172} n {'le64': 30418, '65_256': 12693, 'gt256': 4677}
+[log   500/ 2600] lr=2.83e-04 loss=3.7773 aux=0.1446 | 867 tok/s
+[log   600/ 2600] lr=2.74e-04 loss=4.0710 aux=0.1334 | 870 tok/s
+[eval] step 600 val 3.74260 pos_ce [3.9206, 3.7902, 3.7216] copy {'le64': 0.2287, '65_256': 0.244, 'gt256': 0.2207} n {'le64': 30418, '65_256': 12693, 'gt256': 4677}
+[log   700/ 2600] lr=2.63e-04 loss=3.4694 aux=0.1098 | 869 tok/s
+[log   800/ 2600] lr=2.51e-04 loss=3.7446 aux=0.1088 | 867 tok/s
+[eval] step 800 val 3.55592 pos_ce [3.7432, 3.6066, 3.5337] copy {'le64': 0.2411, '65_256': 0.254, 'gt256': 0.2247} n {'le64': 30418, '65_256': 12693, 'gt256': 4677}
+[log   900/ 2600] lr=2.37e-04 loss=3.2206 aux=0.0997 | 865 tok/s
+[log  1000/ 2600] lr=2.22e-04 loss=2.9976 aux=0.0816 | 867 tok/s
+[eval] step 1000 val 3.42169 pos_ce [3.634, 3.484, 3.3958] copy {'le64': 0.2453, '65_256': 0.2601, 'gt256': 0.2313} n {'le64': 30418, '65_256': 12693, 'gt256': 4677}
+[log  1100/ 2600] lr=2.07e-04 loss=3.2253 aux=0.0822 | 864 tok/s
+[log  1200/ 2600] lr=1.90e-04 loss=3.2627 aux=0.0813 | 866 tok/s
+[eval] step 1200 val 3.32090 pos_ce [3.5577, 3.3753, 3.2943] copy {'le64': 0.256, '65_256': 0.2727, 'gt256': 0.2388} n {'le64': 30418, '65_256': 12693, 'gt256': 4677}
+[log  1300/ 2600] lr=1.73e-04 loss=3.0940 aux=0.0653 | 868 tok/s
+[log  1400/ 2600] lr=1.57e-04 loss=3.5659 aux=0.0730 | 869 tok/s
+[eval] step 1400 val 3.23197 pos_ce [3.4758, 3.2904, 3.2042] copy {'le64': 0.2634, '65_256': 0.2805, 'gt256': 0.2489} n {'le64': 30418, '65_256': 12693, 'gt256': 4677}
+[log  1500/ 2600] lr=1.40e-04 loss=2.8419 aux=0.0579 | 871 tok/s
+[log  1600/ 2600] lr=1.23e-04 loss=3.2222 aux=0.0621 | 872 tok/s
+[eval] step 1600 val 3.17021 pos_ce [3.4179, 3.2253, 3.1427] copy {'le64': 0.2619, '65_256': 0.285, 'gt256': 0.2487} n {'le64': 30418, '65_256': 12693, 'gt256': 4677}
+[log  1700/ 2600] lr=1.08e-04 loss=3.1689 aux=0.0570 | 871 tok/s
+[log  1800/ 2600] lr=9.27e-05 loss=3.4192 aux=0.0593 | 874 tok/s
+[eval] step 1800 val 3.11541 pos_ce [3.3777, 3.1758, 3.0859] copy {'le64': 0.2644, '65_256': 0.289, 'gt256': 0.2523} n {'le64': 30418, '65_256': 12693, 'gt256': 4677}
+[log  1900/ 2600] lr=7.89e-05 loss=2.9527 aux=0.0492 | 875 tok/s
+[log  2000/ 2600] lr=6.66e-05 loss=3.0029 aux=0.0561 | 878 tok/s
+[eval] step 2000 val 3.06571 pos_ce [3.3363, 3.1326, 3.0346] copy {'le64': 0.2694, '65_256': 0.2954, 'gt256': 0.2555} n {'le64': 30418, '65_256': 12693, 'gt256': 4677}
+[log  2100/ 2600] lr=5.58e-05 loss=2.8293 aux=0.0501 | 879 tok/s
+[log  2200/ 2600] lr=4.67e-05 loss=3.3582 aux=0.0560 | 881 tok/s
+[eval] step 2200 val 3.04211 pos_ce [3.3133, 3.1071, 3.0112] copy {'le64': 0.269, '65_256': 0.2958, 'gt256': 0.257} n {'le64': 30418, '65_256': 12693, 'gt256': 4677}
+[log  2300/ 2600] lr=3.95e-05 loss=2.9590 aux=0.0495 | 882 tok/s
+[log  2400/ 2600] lr=3.42e-05 loss=3.2932 aux=0.0571 | 883 tok/s
+[eval] step 2400 val 3.02673 pos_ce [3.2994, 3.0924, 2.9957] copy {'le64': 0.2693, '65_256': 0.2979, 'gt256': 0.2564} n {'le64': 30418, '65_256': 12693, 'gt256': 4677}
+[log  2500/ 2600] lr=3.11e-05 loss=2.9727 aux=0.0492 | 884 tok/s
+[log  2600/ 2600] lr=3.00e-05 loss=3.2924 aux=0.0528 | 885 tok/s
+[eval] step 2600 val 3.01044 pos_ce [3.2849, 3.0769, 2.9791] copy {'le64': 0.27, '65_256': 0.2986, 'gt256': 0.2559} n {'le64': 30418, '65_256': 12693, 'gt256': 4677}
+[probe] A d=1 acc=0.3790
+[probe] A d=8 acc=0.1020
+[probe] A d=64 acc=0.0619
+[probe] A d=512 acc=0.0485
+[probe] R d=1 acc=0.4682
+[probe] R d=8 acc=0.0249
+[probe] R d=64 acc=0.0205
+[probe] R d=512 acc=0.0192
+[probe] h d=1 acc=0.5360
+[probe] h d=8 acc=0.1162
+[probe] h d=64 acc=0.0807
+[probe] h d=512 acc=0.0690
+[done] {"arm": "F1C", "trans": false, "ssfa": true, "local": true, "holo": true, "dc": 96, "dec": 0.999, "seed": 1, "steps": 2600, "params_m": 12.56, "best_val": 3.010439097881317, "pos_ce": [3.284945785999298, 3.0769197940826416, 2.9790953993797302], "copy": {"le64": 0.27, "65_256": 0.2986, "gt256": 0.2559}, "copy_n": {"le64": 30418, "65_256": 12693, "gt256": 4677}, "tok_s": 884, "hours": 6.69, "unigram_top1": 0.05126375, "probe": {"A": {"1": 0.378984375, "8": 0.10203125, "64": 0.06190625, "512": 0.04853125}, "R": {"1": 0.4681875, "8": 0.02490625, "64": 0.020484375, "512": 0.019203125}, "h": {"1": 0.536046875, "8": 0.11615625, "64": 0.08065625, "512": 0.06896875}, "chance": 0.00012202562538133008}}
+/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 489407 bytes to __results__.html

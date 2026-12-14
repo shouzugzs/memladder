@@ -1,0 +1,31 @@
+[env] arm=T0s trans=True ssfa=False local=False holo=False hid=768 seq=2048 steps=1200 seed=1
+[model] params=12.33M
+[log   100/ 1200] lr=3.00e-04 loss=6.1848 aux=- | 866 tok/s
+[log   200/ 1200] lr=2.95e-04 loss=5.6402 aux=- | 867 tok/s
+[eval] step 200 val 5.58232 pos_ce [5.6455, 5.6711, 5.574] copy {'le64': 0.1804, '65_256': 0.0702, 'gt256': 0.0553} n {'le64': 30826, '65_256': 13408, 'gt256': 7960}
+[log   300/ 1200] lr=2.79e-04 loss=5.0902 aux=- | 858 tok/s
+[log   400/ 1200] lr=2.53e-04 loss=4.5245 aux=- | 862 tok/s
+[eval] step 400 val 4.72553 pos_ce [4.8524, 4.8861, 4.7101] copy {'le64': 0.2025, '65_256': 0.1551, 'gt256': 0.1117} n {'le64': 30826, '65_256': 13408, 'gt256': 7960}
+[log   500/ 1200] lr=2.21e-04 loss=4.1270 aux=- | 862 tok/s
+[log   600/ 1200] lr=1.84e-04 loss=3.9722 aux=- | 857 tok/s
+[eval] step 600 val 4.25199 pos_ce [4.3993, 4.4429, 4.2338] copy {'le64': 0.2058, '65_256': 0.1952, 'gt256': 0.1608} n {'le64': 30826, '65_256': 13408, 'gt256': 7960}
+[log   700/ 1200] lr=1.46e-04 loss=4.2901 aux=- | 857 tok/s
+[log   800/ 1200] lr=1.09e-04 loss=3.6429 aux=- | 861 tok/s
+[eval] step 800 val 3.98062 pos_ce [4.1476, 4.1885, 3.9605] copy {'le64': 0.2158, '65_256': 0.2149, 'gt256': 0.1803} n {'le64': 30826, '65_256': 13408, 'gt256': 7960}
+[log   900/ 1200] lr=7.66e-05 loss=3.6203 aux=- | 863 tok/s
+[log  1000/ 1200] lr=5.14e-05 loss=3.6376 aux=- | 864 tok/s
+[eval] step 1000 val 3.83819 pos_ce [4.0489, 4.0474, 3.8165] copy {'le64': 0.2263, '65_256': 0.2268, 'gt256': 0.1933} n {'le64': 30826, '65_256': 13408, 'gt256': 7960}
+[log  1100/ 1200] lr=3.55e-05 loss=3.0259 aux=- | 863 tok/s
+[log  1200/ 1200] lr=3.00e-05 loss=3.8443 aux=- | 866 tok/s
+[eval] step 1200 val 3.77772 pos_ce [4.0061, 3.9857, 3.7555] copy {'le64': 0.2268, '65_256': 0.2321, 'gt256': 0.2008} n {'le64': 30826, '65_256': 13408, 'gt256': 7960}
+[probe] h d=1 acc=0.4085
+[probe] h d=8 acc=0.0916
+[probe] h d=64 acc=0.0679
+[probe] h d=512 acc=0.0517
+[done] {"arm": "T0s", "trans": true, "ssfa": false, "local": false, "holo": false, "dc": null, "dec": null, "seed": 1, "steps": 1200, "params_m": 12.33, "best_val": 3.7777236700057983, "pos_ce": [4.006078153848648, 3.9857226610183716, 3.7555045783519745], "copy": {"le64": 0.2268, "65_256": 0.2321, "gt256": 0.2008}, "copy_n": {"le64": 30826, "65_256": 13408, "gt256": 7960}, "tok_s": 864, "hours": 3.16, "unigram_top1": 0.05126375, "probe": {"h": {"1": 0.408546875, "8": 0.091625, "64": 0.0679375, "512": 0.051703125}, "chance": 0.00012202562538133008}}
+/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 489786 bytes to __results__.html
