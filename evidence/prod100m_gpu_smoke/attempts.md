@@ -29,6 +29,7 @@ RuntimeError: value cannot be converted to type c10::Half without overflow
 - v6：attention 仍用 fp16，`-1e9` 无法转 Half。
 - v7：`q.float()/k.float()` 后仍报同错——外层 autocast 把 einsum 又降回 fp16；v8 起用 `torch.autocast(..., enabled=False)` 在 fp32 内层计算 attention logits/softmax，输出再转回 fp16。
 
-## 当前（v8/v9）
+## 当前（v8/v9，2026-12-15 05:30 完成）
 
-- v8/v9 修复已 push；截至 2026-12-14 21:25 +08 均 `queued`，无新报错、无实测数字。见 `README.md` 与 `docs/P112_状态快照_20261214晚.md`。
+- v8/v9 均完成 20/20 步（无 OOM，ckpt/eval 落盘；v9 在 Tesla T4、峰值分配 6.378GB、稳态 1937 tok/s）。
+- **但两版都复现 4/20 步跳过更新**：step 1（loss 9.2499 有限但 gnorm=nan）、step 10/13/16（loss=nan）；`best_val=9.1772325`。即修掉了 OOM 与 Half 溢出崩溃，但 fp16 训练仍有非有限梯度/loss → 稳定性未过门；详情见 `README.md`。

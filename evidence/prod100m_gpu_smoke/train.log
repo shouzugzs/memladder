@@ -1,0 +1,28 @@
+[input] /kaggle/input -> []
+[input] /kaggle/input/vmlm-code-ids-prep -> ['__output__.json', '__results__.html', '__script__.ipynb', '__script__.py', 'custom.css']
+[input] /kaggle/input/vmlm-code-ids-prep/ids -> ['char_vocab_hex.txt', 'l3_eval.jsonl', 'meta.json', 'train.u16', 'val.u16']
+[smoke] SMOKE=20：只跑 20 步（不影响 eval.json 里的 steps 字段口径说明）
+[env] device=cuda amp=fp16 seq=1024 bs=2 acc=4 lr=4.0e-04 min_lr=3.0e-05 sched=wsd warm=1735 steps=173507 layers=16 d=768 hid=2048 heads=12 pat=GGGAGGGAGGGAGGGA
+[data] train=/kaggle/input/vmlm-code-ids-prep/ids/train.u16 (1421374609 tok, hi=1421373583) val=/kaggle/input/vmlm-code-ids-prep/ids/val.u16 (8 windows) tok/step=8192
+[model] params=149.72M  (emb=7.22M tied)  gdn_dim=128 chunk=64
+[gpu] Tesla T4 | total=15.64GB | cc=7.5
+[warn] step 1 非有限值 loss=9.249932289123535 gnorm=nan -> skip update
+[log 1/20] lr=4.611e-07 loss=9.2499 | tok/s 1436 | mem alloc 0.62GB peak 5.16GB
+[log 5/20] lr=1.383e-06 loss=9.2338 | tok/s 1812 | mem alloc 2.44GB peak 6.38GB
+[warn] step 10 非有限值 loss=nan gnorm=nan -> skip update
+[log 10/20] lr=2.536e-06 loss=nan | tok/s 1902 | mem alloc 1.83GB peak 6.38GB
+[warn] step 13 非有限值 loss=nan gnorm=nan -> skip update
+[log 15/20] lr=3.689e-06 loss=9.2059 | tok/s 1931 | mem alloc 2.44GB peak 6.38GB
+[warn] step 16 非有限值 loss=nan gnorm=nan -> skip update
+[log 20/20] lr=4.841e-06 loss=9.1778 | tok/s 1937 | mem alloc 2.44GB peak 6.38GB
+[ckpt] saved step=20 best=1000000000.00000 -> /kaggle/working/ckpt_smoke.pt (1797 MB)
+[ckpt] saved step=20 best=9.17723 -> /kaggle/working/ckpt_smoke_best.pt (1797 MB)
+[eval] step 20 val_loss=9.17723 val_bpc=13.2399 best=9.17723@20
+[done] {"best_val": 9.177232503890991, "best_val_bpc": 13.239947822448539, "tok_s": 1823, "hours": 0.027, "params_m": 149.718, "steps_done": 20, "truncated": false}
+[done] -> /kaggle/working/smoke.json
+/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 451066 bytes to __results__.html
