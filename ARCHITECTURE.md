@@ -31,7 +31,7 @@
 |---|---|---|---|
 | **StateMix** | 对角门控线性递归：`s_t = a_t ⊙ s_{t-1} + (1-a_t) ⊙ W x_t`，`a_t = exp(-softplus(w_d x_t)·A)`；块内用 `scan_affine` 向量化 | O(d) | 每 token 一次，深度 0 |
 | **HoloScan** | 联想记忆：固定随机 ±1 码作 key（prev-token id），`S ← dec·S + η·code⊗v`，读 = `code·S`；分块向量化，与逐 token 循环数值等价 1e-6 | O(dc·dv)=96×32 | 每 token 一次，深度 0 |
-| **SSFA** | 稀疏精确读：每个 query 块对**全部**历史做显著性打分（只打分不物化 T×T），取 top-64 个真实位置做内容注意力；含 recency bias 与可学显著偏置。⚠️ 真实文本上未成立；历史实现 recency 距离项恒为 0（bug 已修）；两条 Kaggle 控制臂 `s1c_recfix`/`s0_recfix_s2` 相对旧基线 Δ+0.0063/+0.0197（均略差、单 seed、未超噪声），**修复未显示收益**；历史 12M 数字=SSFA-without-recency | — | 中层一次 |
+| **SSFA** | 稀疏精确读：每个 query 块对**全部**历史做显著性打分（只打分不物化 T×T），取 top-64 个真实位置做内容注意力；含 recency bias 与可学显著偏置。⚠️ 真实文本上未成立；历史实现 recency 距离项恒为 0（bug 已修）；4 条配对控制臂（2 Kaggle + 2 本机）Δ 全为正：+0.0063/+0.0197（Kaggle）、+0.0037/+0.0251（本机）——全部略差或打平、单 seed、效应 ≲0.026，**修复未显示收益**；历史 12M 数字=SSFA-without-recency | — | 中层一次 |
 
 设计意图上三者互补：StateMix 管"长期累积"，HoloScan 管"单跳精确复制"（induction head 那一类），SSFA 管"尖峰检索"。**注意：SSFA 是"读一次"，不是"每层都读"；但其有效性在真实文本上未成立，历史 recency 项也从未生效，不能作为已验证贡献。**
 

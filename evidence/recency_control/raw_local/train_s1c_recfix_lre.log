@@ -1,0 +1,54 @@
+[env] arm=S1C trans=False ssfa=True local=False holo=True hid=1024 seq=1024 steps=2400 seed=1
+[gpu] device=cpu ckpt=- ckpt_every=200 resume=False max_min=inf smoke=0
+[new] gla=False soft_topk=False slot=False msa=False scaffold=False
+[sch] arm=S1C sched=wsd warm=100
+[model] params=12.30M
+[log   100/ 2400] lr=1.20e-03 loss=4.8609 aux=0.2963 | 1058 tok/s
+[log   200/ 2400] lr=1.20e-03 loss=4.1118 aux=0.1820 | 1054 tok/s
+[eval] step 200 val 4.12567 pos_ce [4.2632, 4.1686, 4.1085] copy {'le64': 0.2301, '65_256': 0.2193, 'gt256': 0.2021} n {'le64': 30418, '65_256': 12693, 'gt256': 4677}
+[log   300/ 2400] lr=1.20e-03 loss=3.4902 aux=0.1336 | 1041 tok/s
+[log   400/ 2400] lr=1.20e-03 loss=4.1024 aux=0.1315 | 1041 tok/s
+[eval] step 400 val 3.66814 pos_ce [3.8512, 3.7176, 3.6464] copy {'le64': 0.2319, '65_256': 0.2369, 'gt256': 0.2189} n {'le64': 30418, '65_256': 12693, 'gt256': 4677}
+[log   500/ 2400] lr=1.20e-03 loss=3.4181 aux=0.0993 | 1039 tok/s
+[log   600/ 2400] lr=1.20e-03 loss=3.6679 aux=0.0827 | 1041 tok/s
+[eval] step 600 val 3.42625 pos_ce [3.6754, 3.4832, 3.3983] copy {'le64': 0.2492, '65_256': 0.2681, 'gt256': 0.2234} n {'le64': 30418, '65_256': 12693, 'gt256': 4677}
+[log   700/ 2400] lr=1.20e-03 loss=3.1070 aux=0.0657 | 1042 tok/s
+[log   800/ 2400] lr=1.20e-03 loss=3.3482 aux=0.0642 | 1052 tok/s
+[eval] step 800 val 3.24576 pos_ce [3.5035, 3.2993, 3.2177] copy {'le64': 0.2777, '65_256': 0.2846, 'gt256': 0.2397} n {'le64': 30418, '65_256': 12693, 'gt256': 4677}
+[log   900/ 2400] lr=1.20e-03 loss=2.9516 aux=0.0617 | 1050 tok/s
+[log  1000/ 2400] lr=1.20e-03 loss=2.6616 aux=0.0463 | 1050 tok/s
+[eval] step 1000 val 3.12584 pos_ce [3.4128, 3.1812, 3.0953] copy {'le64': 0.285, '65_256': 0.3, 'gt256': 0.2506} n {'le64': 30418, '65_256': 12693, 'gt256': 4677}
+[log  1100/ 2400] lr=1.20e-03 loss=2.8922 aux=0.0463 | 1047 tok/s
+[log  1200/ 2400] lr=1.20e-03 loss=3.0062 aux=0.0454 | 1048 tok/s
+[eval] step 1200 val 3.03173 pos_ce [3.32, 3.0676, 3.004] copy {'le64': 0.289, '65_256': 0.3119, 'gt256': 0.2658} n {'le64': 30418, '65_256': 12693, 'gt256': 4677}
+[log  1300/ 2400] lr=1.20e-03 loss=2.7858 aux=0.0385 | 1045 tok/s
+[log  1400/ 2400] lr=1.20e-03 loss=3.2454 aux=0.0394 | 1047 tok/s
+[eval] step 1400 val 2.95001 pos_ce [3.2749, 2.9905, 2.9188] copy {'le64': 0.2958, '65_256': 0.3195, 'gt256': 0.2617} n {'le64': 30418, '65_256': 12693, 'gt256': 4677}
+[log  1500/ 2400] lr=1.20e-03 loss=2.5486 aux=0.0363 | 1046 tok/s
+[log  1600/ 2400] lr=1.20e-03 loss=2.8877 aux=0.0368 | 1047 tok/s
+[eval] step 1600 val 2.92136 pos_ce [3.2502, 2.9471, 2.8921] copy {'le64': 0.2968, '65_256': 0.3194, 'gt256': 0.2703} n {'le64': 30418, '65_256': 12693, 'gt256': 4677}
+[log  1700/ 2400] lr=1.20e-03 loss=2.8791 aux=0.0315 | 1045 tok/s
+[log  1800/ 2400] lr=1.20e-03 loss=3.1280 aux=0.0318 | 1044 tok/s
+[eval] step 1800 val 2.86029 pos_ce [3.2014, 2.9085, 2.8266] copy {'le64': 0.2965, '65_256': 0.3193, 'gt256': 0.2692} n {'le64': 30418, '65_256': 12693, 'gt256': 4677}
+[log  1900/ 2400] lr=1.20e-03 loss=2.6927 aux=0.0278 | 1043 tok/s
+[log  2000/ 2400] lr=1.20e-03 loss=2.7343 aux=0.0334 | 1043 tok/s
+[eval] step 2000 val 2.82139 pos_ce [3.1661, 2.8643, 2.7883] copy {'le64': 0.2968, '65_256': 0.3235, 'gt256': 0.2705} n {'le64': 30418, '65_256': 12693, 'gt256': 4677}
+[log  2100/ 2400] lr=1.20e-03 loss=2.5023 aux=0.0309 | 1042 tok/s
+[log  2200/ 2400] lr=1.12e-03 loss=3.1217 aux=0.0318 | 1042 tok/s
+[eval] step 2200 val 2.79659 pos_ce [3.1389, 2.84, 2.7636] copy {'le64': 0.2811, '65_256': 0.3259, 'gt256': 0.2645} n {'le64': 30418, '65_256': 12693, 'gt256': 4677}
+[log  2300/ 2400] lr=4.64e-04 loss=2.6192 aux=0.0244 | 1042 tok/s
+[log  2400/ 2400] lr=3.00e-05 loss=2.8369 aux=0.0240 | 1043 tok/s
+[eval] step 2400 val 2.69275 pos_ce [3.0349, 2.7354, 2.6599] copy {'le64': 0.3039, '65_256': 0.331, 'gt256': 0.2767} n {'le64': 30418, '65_256': 12693, 'gt256': 4677}
+[probe] A d=1 acc=0.5533
+[probe] A d=8 acc=0.1548
+[probe] A d=64 acc=0.0940
+[probe] A d=512 acc=0.0782
+[probe] R d=1 acc=0.3862
+[probe] R d=8 acc=0.0333
+[probe] R d=64 acc=0.0302
+[probe] R d=512 acc=0.0245
+[probe] h d=1 acc=0.6557
+[probe] h d=8 acc=0.1316
+[probe] h d=64 acc=0.0889
+[probe] h d=512 acc=0.0744
+[done] {"arm": "S1C", "trans": false, "ssfa": true, "local": false, "holo": true, "dc": 96, "dec": 0.999, "seed": 1, "steps": 2400, "params_m": 12.3, "best_val": 2.692752480506897, "pos_ce": [3.0348556637763977, 2.7353858053684235, 2.6598779261112213], "copy": {"le64": 0.3039, "65_256": 0.331, "gt256": 0.2767}, "copy_n": {"le64": 30418, "65_256": 12693, "gt256": 4677}, "tok_s": 1041, "hours": 5.24, "gla": false, "soft_topk": false, "slot": false, "msa": false, "scaffold": false, "soft_k": 256, "mfa": false, "fade": null, "holo_const": null, "holo_scale_eval": 1.0, "dam": false, "dam_mode": null, "fsm": false, "fhp": false, "sched": "wsd", "ig": false, "ac": false, "ple": false, "ar": false, "ar_uniform": null, "layermix": false, "pattern": null, "auto_fade": false, "auto_start": null, "device": "cpu", "truncated": false, "last_step": 2400, "ema": false, "ema_decay": null, "ema_frac": null, "ema

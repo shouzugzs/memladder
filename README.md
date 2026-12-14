@@ -19,12 +19,12 @@ x0 ──► [StateMix 长期状态] ─┬─► A ──► 每层: x = x + α
 ```
 
 - **跨层共享记忆**（我们的核心设计）：StateMix（对角门控递归）+ HoloScan（±1 码联想记忆）在深度 0 计算一次，逐层标量读取；
-- **中层一次稀疏精确读**（SSFA）：显著性 top-k + recency bias，只在深度 6 读一次。⚠️ 审计口径：SSFA 在真实文本上尚未成立；历史 23 条主 bench + E0 的 4 条 S1C/F1C 臂中 recency 距离项恒为 0（bug 已修）。两条 Kaggle 控制臂已出：`s1c_recfix` 2.67827 vs 旧 2.67202（+0.0063）、`s0_recfix_s2` 3.19953 vs 旧 3.17982（+0.0197），**均略差、单 seed、未超出噪声，长程 copy 略降**；本地 2 条补充臂复核中。历史数字应读作“SSFA-without-recency”，修复未显示收益，不得当作 SSFA/recency 有效的证据。
+- **中层一次稀疏精确读**（SSFA）：显著性 top-k + recency bias，只在深度 6 读一次。⚠️ 审计口径：SSFA 在真实文本上尚未成立；历史 23 条主 bench + E0 的 4 条 S1C/F1C 臂中 recency 距离项恒为 0（bug 已修）。4 条控制臂（Kaggle 2 + 本机 2）已出：S1C-Kaggle 2.67827 vs 旧 2.67202（+0.0063）、S0-Kaggle 3.19953 vs 旧 3.17982（+0.0197）、S1C-lre 本机 2.69275 vs 旧 2.68909（+0.0037）、S1C-s2 本机 3.08794 vs 旧 3.06281（+0.0251）；**全部略差或接近打平、单 seed、效应 ≲0.026，无一条变好，未显示收益**。历史数字应读作“SSFA-without-recency”，不得当作 SSFA/recency 有效的证据。
 - **记忆脚手架退火（MFA，训练技巧，非原创机制）**：训练期记忆权重 1→0 余弦退火，服务形态可丢弃记忆（12M 两 seed −0.026 nats 水平增益；100M 上未见收益；与深度监督/蒸馏类方法近亲，不主张首创）。
 
 ## 3. 证据（12M，同语料/同 token/同评测）
 
-> **证据入口**：`evidence/results.jsonl` 共 **43 条** = 35 条主 bench + 6 条 iso-FLOP E0 补录（4 条判定臂 + 2 条基准；原始 eval/日志/MANIFEST 见 `evidence/isoFLOP_E0/`）+ 2 条 recency 修复控制臂（`s1c_recfix` / `s0_recfix_s2`；原始 eval/日志/MANIFEST 见 `evidence/recency_control/`）。`evidence/results_summary.md` 是汇总。
+> **证据入口**：`evidence/results.jsonl` 共 **43 条** = 35 条主 bench + 6 条 iso-FLOP E0 补录（4 条判定臂 + 2 条基准；原始 eval/日志/MANIFEST 见 `evidence/isoFLOP_E0/`）+ 2 条 Kaggle recency 修复控制臂（`s1c_recfix` / `s0_recfix_s2`）。`evidence/recency_control/` 另归档 4 条 recency 控制臂原始 eval/日志/MANIFEST（2 Kaggle 在 `raw/`、2 本机补充臂在 `raw_local/`，本机臂未入 `results.jsonl`）。`evidence/results_summary.md` 是汇总。
 > **成本口径（审计后补注）**：T=1024 的 r=1.50 用名义参数 12.30M vs 12.33M，成立。T=2048 的“r=2.01”沿用固定名义参数表（S1C 12.30M / F1C 12.56M）；但 `eval.json` 实测参数量为 S1C **12.56M** / F1C **12.82M** / T0s 12.33M（位置参数随 T 增加 0.262M）。按实际参数复算 r≈**1.97 / 1.89**，总 FLOPs 比基准多约 +2.1% / +2.2%（F1C@2317 步数按 77.4 而非 77.6 计）。**4/4 PASS 方向不变（−0.68 nats 远超 2% 成本差）**，详见 `evidence/isoFLOP_E0/README.md`。
 > **74.3 / 111.7 怎么来（解析口径，纸面近似）**：训练 FLOPs≈前向×3。T=1024、D=256、L=12：S1C = 6P(12.30M)=**73.80** + SSFA `3·(2·T·dk+4·k·D)`=**0.393** + holo **0.068** = **74.26≈74.3**；T0s = 6P(12.33M)=**73.98** + 全注意力 `3·4·T·D·L`=**37.75** = **111.73≈111.7**。S1C **没有逐层全注意力**，不能把全注意力项加到 S1C 上。`6P` 为统一纸面近似（embedding 查找按 0 计、但参数计入 P）；复算脚本见 `evidence/isoFLOP_E0/flops_analysis.py` 与 `evidence/isoFLOP_E0/README.md` §3。
 
@@ -39,7 +39,7 @@ x0 ──► [StateMix 长期状态] ─┬─► A ──► 每层: x = x + α
 
 > **归因与口径边界（P107/P110/P111）**：
 > - A3 是整套 S1C 配置（StateMix + HoloScan + 中层一次 SSFA）与逐层 GDN 混合栈（9 GDN + 3 全注意力）的同配方对比，**不是只改“共享方式”的单变量消融**；GDN 栈未扫 2.4e-3，且为单 seed。它支持“这套配置在同配方下的质量/成本位置”，不能把 0.13 全归因于“共享”。
-> - **SSFA recency bug**：历史 23 条主 bench SSFA 臂（S0/S1A/S1B/S1C/S1CL）与 E0 的 4 条 S1C/F1C 臂（合计 27 条记录）的 recency 距离项 `relu(key−query)` 对因果可见键恒为 0，`slope` 是死参数；修复为 `relu(query−key)`（`code/bench/mk_cpu_combo.py`，自测 `code/bench/_ssfa_recency_selftest.py`）。两条 Kaggle 控制臂已出结果：`s1c_recfix` **2.678271** vs 旧 `s1c-wsd-lr24e3` 2.672020（**Δ +0.00625**）；`s0_recfix_s2` **3.199526** vs 旧 `s0-s2n` 3.179816（**Δ +0.01971**）。两臂均略差、单 seed、未超出 ~0.02 噪声量级；`copy.gt256` 分别 −0.0082 / −0.0067（长程 copy 略降）。修复未带来可分辨收益，**主结果仍以旧实现（recency-off）为准**；旧数保留为“recency-off”基准，不与修复版混称。本地两条补充臂复核中（内部 P113）。
+> - **SSFA recency bug**：历史 23 条主 bench SSFA 臂（S0/S1A/S1B/S1C/S1CL）与 E0 的 4 条 S1C/F1C 臂（合计 27 条记录）的 recency 距离项 `relu(key−query)` 对因果可见键恒为 0，`slope` 是死参数；修复为 `relu(query−key)`（`code/bench/mk_cpu_combo.py`，自测 `code/bench/_ssfa_recency_selftest.py`）。**4 条配对控制臂（单 seed、同 seed/初始化/数据/配方，唯一活跃差异=recency）**：① S1C-Kaggle `s1c_recfix` **2.678271** vs 旧 `s1c-wsd-lr24e3` 2.672020（**Δ +0.00625**），`copy.gt256` −0.0082；② S0-Kaggle `s0_recfix_s2` **3.199526** vs 旧 `s0-s2n` 3.179816（**Δ +0.01971**），`copy.gt256` −0.0067、三桶均略降；③ 本机 S1C-lre（seed1 WSD 1.2e-3）**2.692752** vs 旧 `s1c-wsd-lre` 2.689092（**Δ +0.00366**；同机旧参照 2.688884 → +0.00387），`gt256` +0.0011；④ 本机 S1C-s2（seed2 cos 3e-4）**3.087943** vs 旧 `s1c-s2n` 3.062807（**Δ +0.02514**，含跨机项约 2e-4），`gt256` −0.0086、三桶均降。**4 条 Δ 全为正（+0.0037…+0.0251），全部略差或接近打平，无一条变好；修复未带来可分辨收益**（单 seed、效应 ≲0.026，不能断言有害或有效）。**主结果仍以旧实现（recency-off）为准**；旧数保留为“recency-off”基准，不与修复版混称。本机两臂 23:25–04:45 运行、`ckpt=-` 无权重、只读 `chars.u2`（内部 P113）。
 > - MFA 是训练技巧（−0.026，两 seed；100M 上无收益），不是原创机制；3:1 层型混合借鉴 Qwen4/GLM-5.3；Ledger 是前人 last-occurrence KV 访问，只作对照。
 > - “缺口 84% 在 512–1024 位”是错误旧表述，已下架；实际位置桶为 0–63 / 64–191 / 192–1023（+0.04 / +0.17 / +0.28）。
 
@@ -47,7 +47,7 @@ x0 ──► [StateMix 长期状态] ─┬─► A ──► 每层: x = x + α
 
 | 产物 | 状态 |
 |---|---|
-| 35 主 bench + 6 E0 + 2 recency 控制臂 = 43 条（全部在 Kaggle 免费 CPU 上跑，**0 GPU 配额**） | ✅ `evidence/results.jsonl`（43 条）；E0 原始件 `evidence/isoFLOP_E0/` |
+| 35 主 bench + 6 E0 + 2 recency 控制臂 = 43 条（全部在 Kaggle 免费 CPU 上跑，**0 GPU 配额**） | ✅ `evidence/results.jsonl`（43 条）；E0 原始件 `evidence/isoFLOP_E0/`；另 2 条本机 recency 补充臂在 `evidence/recency_control/raw_local/`（未入 results） |
 | 150M 生产配方（16 层 3:1，149.72M，vocab 9403） | ⏳ 本机 CPU 全尺寸单步 loss/梯度有限；GPU smoke 修复已提交（T4 14.56GiB：bs8 OOM → BS=2×ACC=4+fp16 → 修 fp16 掩码溢出），**截至 2026-12-15 03:15 仍在 Kaggle GPU 队列 queued，未拿到实测 tok/s/显存**；修复记录与配置见 `evidence/prod100m_gpu_smoke/` |
 | 代码域语料 1.42B token（char 9403，unk 3.27e-5） | ✅ 已编码（Kaggle 侧，不落本机） |
 | 100M→300M→1B 从零验证 | ⛔ **算力不够**（≈25 / 80 / 180 GPU 小时） |
@@ -84,7 +84,7 @@ project/
 ├── README.md              项目主页（本文件）
 ├── ARCHITECTURE.md        忆阶架构规格：组件、为什么跨层共享、成本账、与前人工作的边界
 ├── PAPER.md               技术报告（英文摘要 + 中文正文）
-├── evidence/              43 条机器可读记录（35 主 bench + 6 E0 + 2 recency 控制臂）；isoFLOP_E0/ 原始件与哈希
+├── evidence/              43 条记录 + 本机 2 条补充臂；isoFLOP_E0/ 与 recency_control/ 原始件与哈希
 ├── RELATED_WORK.md        最接近的 prior work（uTTT / LPT / Reuse / LISA / Perceiver / DenseFormer / CLA / YOCO…）与差异边界
 └── code/
     ├── bench/             12M 裁决内核 + ledger.py（前人工作对照实现）
@@ -97,7 +97,7 @@ project/
 1. iso-FLOP 优势只在 **9.8–19.7M token 窗口**实测（单 seed、解析 FLOPs）；T=2048 按实际参数量 r≈1.97/1.89；斜率是否持续需 4 点预算梯子（需算力）；
 2. 100M 上目前是负结果（3:1 混合 2.1410 vs 1.9104），但参数/token/注意力配比三混杂，**不可归因**，需统一配方重跑；
 3. "跨层共享"目前只有 12M 证据、且同配方对照不是单变量消融；规模化未验证。最接近的 prior work 是 uTTT / LPT / Reuse Transformers / LISA / Perceiver / DenseFormer，**不能宣称首创**（见 `RELATED_WORK.md`）；`corpus/` 下三个数据准备脚本仍保留本机绝对路径，迁移时需改路径（不影响 bench 复现）；
-4. SSFA 真实文本未成立；历史 recency 项从未生效（已修）。两条 Kaggle 控制臂（`s1c_recfix` 2.67827、`s0_recfix_s2` 3.19953）相对旧基线均略差（+0.0063 / +0.0197），**未显示修复收益**；修复前的 27 条 SSFA 记录（23 主 bench + 4 E0）只能读作 SSFA-without-recency，修复后的 2 条也不得当作 SSFA/recency 有效的证据；
+4. SSFA 真实文本未成立；历史 recency 项从未生效（已修）。**4 条控制臂**（Kaggle：`s1c_recfix` +0.0063、`s0_recfix_s2` +0.0197；本机：`s1c_recfix_lre` +0.0037、`s1c_recfix_s2` +0.0251）相对旧基线全部略差或接近打平，**未显示修复收益**；修复前的 27 条 SSFA 记录（23 主 bench + 4 E0）只能读作 SSFA-without-recency，修复后的记录也不得当作 SSFA/recency 有效的证据；
 5. 逐 token 门控的对照实现（GDN-v2）在高 LR 下发散（NaN），数值稳定性待修；
 6. 150M 目前只验证到 CPU 全尺寸单步；GPU smoke 已修待跑（截至 2026-12-15 03:15 Kaggle GPU 队列 queued，未实测），尚未开始正式 1.42B token 训练。
 

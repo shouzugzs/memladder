@@ -1,0 +1,85 @@
+{
+ "arm": "S1C",
+ "trans": false,
+ "ssfa": true,
+ "local": false,
+ "holo": true,
+ "dc": 96,
+ "dec": 0.999,
+ "seed": 1,
+ "steps": 2400,
+ "params_m": 12.3,
+ "best_val": 2.692752480506897,
+ "pos_ce": [
+  3.0348556637763977,
+  2.7353858053684235,
+  2.6598779261112213
+ ],
+ "copy": {
+  "le64": 0.3039,
+  "65_256": 0.331,
+  "gt256": 0.2767
+ },
+ "copy_n": {
+  "le64": 30418,
+  "65_256": 12693,
+  "gt256": 4677
+ },
+ "tok_s": 1041,
+ "hours": 5.24,
+ "gla": false,
+ "soft_topk": false,
+ "slot": false,
+ "msa": false,
+ "scaffold": false,
+ "soft_k": 256,
+ "mfa": false,
+ "fade": null,
+ "holo_const": null,
+ "holo_scale_eval": 1.0,
+ "dam": false,
+ "dam_mode": null,
+ "fsm": false,
+ "fhp": false,
+ "sched": "wsd",
+ "ig": false,
+ "ac": false,
+ "ple": false,
+ "ar": false,
+ "ar_uniform": null,
+ "layermix": false,
+ "pattern": null,
+ "auto_fade": false,
+ "auto_start": null,
+ "device": "cpu",
+ "truncated": false,
+ "last_step": 2400,
+ "ema": false,
+ "ema_decay": null,
+ "ema_frac": null,
+ "ema_k": 0,
+ "ema_start": null,
+ "eval_with": "raw",
+ "unigram_top1": 0.05126375,
+ "probe": {
+  "A": {
+   "1": 0.55334375,
+   "8": 0.1548125,
+   "64": 0.093953125,
+   "512": 0.078203125
+  },
+  "R": {
+   "1": 0.386234375,
+   "8": 0.033265625,
+   "64": 0.030234375,
+   "512": 0.024546875
+  },
+  "h": {
+   "1": 0.655734375,
+   "8": 0.131625,
+   "64": 0.0889375,
+   "512": 0.074390625
+  },
+  "chance": 0.00012202562538133008
+ }
+}
