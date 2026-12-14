@@ -1,0 +1,19 @@
+{
+  "train_tokens": 1458376211,
+  "val_tokens": 29552507,
+  "unk_rate": 3.1829481766881254e-05,
+  "vocab_size": 9403,
+  "files": [
+    [
+      "UltraData-Code-L2-py-part-00001-of-00119.txt",
+      1150000000
+    ],
+    [
+      "UltraData-Code-L3-py-part-00001-of-00147.txt",
+      300000000
+    ]
+  ],
+  "val_every": 50,
+  "dtype": "uint16",
+  "source": "OpenBMB/UltraData-Code (L2/py raw, L3/py curated)"
+}

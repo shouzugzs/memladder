@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pt
+*.pth
+*.u16
+*.vmb
+*.bin
+*.parquet
+temp/
+out/
+_tmp/
+
+# 申请材料不进公开仓库
+BRIEF_奇绩申请.md
+PUSH_TO_GITHUB.md

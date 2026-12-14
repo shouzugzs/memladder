@@ -1,0 +1,6 @@
+# 12M bench / 生产训练 / 语料构建所需（CPU 与 GPU 通用）
+torch>=2.1
+numpy>=1.24
+pyarrow>=14.0        # 读 UltraData-Code parquet
+# 仅当从本机直接操作 Kaggle 内核时需要（也可在 Kaggle 网页上跑）
+# kaggle>=1.6

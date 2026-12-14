@@ -1,0 +1,159 @@
+# 忆阶 MemLadder：把序列混合压到一次，深度留给 FFN
+
+> 技术报告 v0.2 · 2026-12-14 · 忆阶项目组
+> 状态：内部实验报告（可公开阅读）；代码与证据见仓库 `code/`、`evidence/`
+
+---
+
+## Abstract
+
+Standard language models place a sequence mixer (attention or state-space recurrence) in
+every layer, so the same "fetch information from other positions" computation is paid once per
+layer. We propose **MemLadder**: compute the sequence-mixing state **once at depth 0**
+(a diagonal gated recurrence plus a fixed-code associative memory), then let every layer read
+that shared memory through two learned scalars, leaving all depth to the FFN. At 12M parameters
+and matched corpus/recipe/token budget, MemLadder (12.31M params, **74.3 MFLOP/token**) is
+**more accurate and cheaper** than a per-layer Gated-DeltaNet-style hybrid (12.59M,
+≈84.9 MFLOP/token): val CE **2.689 vs 2.822**. Against a parameter-matched Transformer
+(111.7 MFLOP/token), MemLadder reaches **3.0120** in the iso-FLOP regime where the Transformer
+reaches 3.2588 (T=1024, **−0.25 nats**), and 3.0976 vs 3.7777 at T=2048 (**−0.68 nats**).
+At equal token budget the Transformer is still 0.19 nats better; position-bucketed evaluation
+localizes that gap as **increasing with position** (+0.04 / +0.17 / +0.28 for the 0–63 / 64–191 / 192–1023 buckets), i.e. mid/long-range retrieval. A 3:1
+state:attention ratio is the optimum inside a per-layer hybrid stack, which we use for the
+deployable 150M recipe. We report both regimes honestly: MemLadder's claim is a **cost-frontier
+claim**, not a free-quality claim.
+
+## 1. 引言
+
+每 token 的算力可以拆成两类：
+
+- **通道混合**（FFN）：逐 token 的非线性变换，必须逐层不同；
+- **序列混合**（注意力 / SSM / 记忆）：把其他位置的信息搬到当前位置。
+
+主流设计把两者都做成"逐层"的。但序列混合提供的是一份**位置间的信息路由**，它并不需要每层重新计算一遍：
+在深度 0 算一份"记忆读出"，让每层用可学标量去取，理论上即可保留深度带来的组合能力，同时把序列混合成本从
+`L ×` 降到 `1 ×`。
+
+这带来一个可验证的问题：**省掉逐层序列混合，质量真的不掉吗？** 我们用 12M 规模的受控实验回答，并给出一个
+必须在"等算力"口径下读的结论——因为我们的结构每 token 更便宜（r = 1.50），只在等 token 口径下比较等于让对手
+白拿 50% 算力。
+
+## 2. 方法
+
+### 2.1 跨层共享记忆
+
+```
+x0 = LN(emb + pos)
+A = StateMix(x0)          # 对角门控线性递归：s_t = a_t ⊙ s_{t-1} + (1-a_t) ⊙ W x_t
+R = HoloScan(x0, prev_id) # 固定随机 ±1 码联想记忆：S ← dec·S + η·code[prev]⊗v，读 = code[prev]·S
+for l in 0..L-1:
+    x = x + α_l · A + β_l · R          # 逐层可学标量；无逐层序列混合
+    if l == L//2: x = x + γ · SSFA(x)  # 中层一次稀疏精确读
+    x = x + FFN_l(x)                   # 深度全在 FFN
+```
+
+三个组件分工：StateMix 管长期累积，HoloScan 管单跳精确复制，SSFA（显著性 top-k + recency bias，
+只在深度 6 读一次）管尖峰检索。
+
+### 2.2 记忆脚手架退火（MFA）
+
+训练早期记忆注入增益=1（模型借记忆走捷径），从 50% 进度起余弦退火到 0；推理/服务可完全去掉记忆注入。
+两 seed 实测 **−0.026 nats** 水平增益，说明记忆是脚手架、FFN 是主体。
+
+### 2.3 双口径裁决协议
+
+所有对比取**双方各自最优配方**（best-vs-best），并同时报告等 token 与等 FLOPs 两个口径。
+理由：LR 从 1.5e-4 到 2.4e-3，单臂可移动 **0.5–0.6 nats**，远超架构间差异；单点对比会给出相反结论
+（我们在同一份数据上见过：未调平时状态臂"微赢 0.008"，调平后输 0.19）。
+
+## 3. 实验设置
+
+| 项 | 设置 |
+|---|---|
+| 规模 | D=256，12 层，FFN 1024，词表 8,195，seq 1024，bs 8，seed 1（关键点 seed 2） |
+| 训练 | 2400 步（19.7M token），AdamW，clip 1.0，fp32，**Kaggle 免费 CPU**（单臂 ~5h） |
+| 调度 | WSD（warm 100 → 恒定 → 末 10% 余弦到 3e-5），cos 作对照 |
+| 评测 | val CE、分位置 CE、距离分桶（≤64 / 65–256 / >256）next-token exact-match |
+| 成本 | 每 token MFLOP 解析计算 + 实测 tok/s 交叉核对 |
+
+## 4. 结果
+
+### 4.1 跨层共享 vs 逐层混合（同参数、同配方、同 token）
+
+| 结构 | 参数 | MFLOP/tok | val CE |
+|---|---|---|---|
+| 逐层 GDN 混合栈 9G+3A | 12.59M | ≈84.9 | 2.822 |
+| 逐层 GDN 混合栈 12G | 12.59M | ≈83.3 | 2.940 |
+| **忆阶（跨层共享）** | 12.31M | **74.3** | **2.689** |
+
+即：**共享记忆同时更准（−0.13）且更便宜（−12%）**。这是本项目最核心的架构证据。
+
+### 4.2 等 token：Transformer 仍领先 0.19
+
+| 臂 | 最优配方 | val CE |
+|---|---|---|
+| T0s（12×全注意力，12.33M，111.7 MFLOP/tok） | WSD 1.2e-3 | **2.4889** |
+| 忆阶（12.31M，74.3 MFLOP/tok） | WSD 2.4e-3 | 2.6891 |
+| 差 | | **+0.19** |
+
+另有 LR 网格佐证"调参状态支配结论"：忆阶 3e-4→6e-4→1.2e-3→2.4e-3 单调改善
+（2.906→2.756→2.689→**2.672**），而 Transformer 在 2.4e-3 发散（3.2457）。
+
+### 4.3 等算力：忆阶赢 0.25–0.68
+
+| 场景 | 忆阶（74.3 MFLOP/tok） | Transformer（111.7） | 差 |
+|---|---|---|---|
+| T=1024 | @2705 步：**3.0120** | @1800 步：3.2588 | **−0.25** |
+| T=2048 | @2409 步：**3.0976** | @1200 步：3.7777 | **−0.68** |
+
+### 4.4 缺口定位：随位置递增（桶 = 0–63 / 64–191 / 192–1023）
+
+| | 0–63 位 | 64–191 位 | 192–1023 位 | copy ≤64 | 65–256 | >256 |
+|---|---|---|---|---|---|---|
+| Transformer | 3.033 | 2.629 | **2.448** | 0.315 | 0.373 | 0.318 |
+| 忆阶 | 3.075 | 2.800 | **2.724** | 0.299 | 0.327 | 0.277 |
+| 差 | +0.042 | +0.171 | **+0.276** | −0.016 | −0.046 | −0.041 |
+
+不是局部建模差异，是**中远距精确检索**缺失——这决定了下一步要买的是"检索通道"而不是"更多参数"。
+
+### 4.5 注意力比例剂量扫描（生产配方依据）
+
+同一 GDN 栈（12.59M，WSD 1.2e-3）：12G **2.940** / 9G+3A **2.822** / 6G+6A 2.879 / 12A **2.489**。
+最优在 3:1，但整条曲线仍落后纯注意力 0.33 → **混合架构的代价是结构性的**，与 r=1.50 的成本优势同源。
+
+### 4.6 前人工作对照：last-occurrence 精确访问
+
+前人提出过"每个 query 读取局部窗 + 每种 token 最近一次出现位置"的稀疏 KV 访问（Ledger 类工作）。
+我们把它作为**对照实验**而非本架构的一部分：在忆阶上加 2 层该访问通道（W=512），
+读量/query 512→410.5（W=128 版 225.2，−56%），val 2.8193，同位置全注意力对照 2.8215（差 0.002，噪声内）。
+结论只说明"多一条精确访问通道能补远距"，**不构成我们的创新点**；后续会把它替换成我们自己的检索通道方案。
+
+## 5. 生产配方（部署形态，150M）
+
+| 项 | 配置 |
+|---|---|
+| 结构 | 16 层 `G,G,G,A`×4 = 12 GDN（dk=dv=128，chunk 64，逐 token 门控）+ 4 SWA（win128 块局部 + attention sink），D=768，FFN 2048，**149.72M**，绑权 |
+| 数据 | 代码域 1.42B token（UltraData-Code L2/L3；char 级 9,403 词表，unk 3.27e-5） |
+| 训练 | WSD：LR 4e-4 → 3e-5，AdamW，clip 1.0，bf16，1 epoch ≈ 173,507 步 |
+| 评测 | 全部在 CPU 上 fp32 复算（与训练解耦），保留 eval 集与脚本 hash |
+
+## 6. 局限
+
+1. iso-FLOP 优势仅覆盖 9.8–19.7M token 窗口，斜率是两点连线而非渐近指数；
+2. 100M 目前为负结果（3:1 混合 2.1410 vs Transformer 1.9104），参数/token 不齐，需统一配方重跑；
+3. "跨层共享"仅 12M 证据，规模化未验证；
+4. 语料为代码域 char 级，外推到自然语言需重测。
+
+## 7. 需要的实验（按信息量排序）
+
+1. 150M 从零（1.42B token）验证跨层共享是否保持优势；
+2. 预算梯子 2400/4800/9600 步，测斜率是否持续；
+3. 长 T（2048/4096）下"中层一次稀疏读"能否把远距缺口补上；
+4. 300M → 1B 从零（≈180–350 卡时）。
+
+## 参考文献（待补全）
+
+- [L] 前人 last-occurrence KV 访问工作（Ledger 类），**仅作对照实验引用**，待补全正式文献信息。
+- [M] Mamba / GLA / Gated DeltaNet：对角门控线性递归与线性注意力。
+- [H] Holographic Reduced Representations：随机码联想记忆。
+- [S] 稀疏/检索注意力：top-k 选择与 recency bias。
