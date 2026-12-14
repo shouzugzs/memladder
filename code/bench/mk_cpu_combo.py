@@ -903,8 +903,10 @@ class GatedLinearAttn2(nn.Module):
             kc = k[:, s:s + C].float()
             vc = v[:, s:s + C].float()
             cum = torch.cumsum(ga[:, :, s:s + C], dim=2)           # [B,h,C] <= 0
-            wdec = torch.exp(cum.unsqueeze(-1) - cum.unsqueeze(-2))
-            w = torch.einsum("bihd,bjhd->bhij", qc, kc) * wdec * keep
+            # 因果区 (i>=j) 逐位不变；未来位先 clamp(max=0) 再 exp，避免 exp(正数) 溢出后
+            # 与 keep 的 0 相乘产生 inf*0=NaN（P114b：g9a3_g2 NaN 小模型第一现场）。
+            wdec = torch.exp((cum.unsqueeze(-1) - cum.unsqueeze(-2)).clamp(max=0.0)) * keep
+            w = torch.einsum("bihd,bjhd->bhij", qc, kc) * wdec
             intra = torch.einsum("bhij,bjhd->bihd", w, vc)
             inter = torch.einsum("bihd,bhde->bihe", qc, S) * \
                 torch.exp(cum).permute(0, 2, 1).unsqueeze(-1)

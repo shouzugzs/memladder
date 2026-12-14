@@ -98,7 +98,7 @@ project/
 2. 100M 上目前是负结果（3:1 混合 2.1410 vs 1.9104），但参数/token/注意力配比三混杂，**不可归因**，需统一配方重跑；
 3. "跨层共享"目前只有 12M 证据、且同配方对照不是单变量消融；规模化未验证。最接近的 prior work 是 uTTT / LPT / Reuse Transformers / LISA / Perceiver / DenseFormer，**不能宣称首创**（见 `RELATED_WORK.md`）；`corpus/` 下三个数据准备脚本仍保留本机绝对路径，迁移时需改路径（不影响 bench 复现）；
 4. SSFA 真实文本未成立；历史 recency 项从未生效（已修）。**4 条控制臂**（Kaggle：`s1c_recfix` +0.0063、`s0_recfix_s2` +0.0197；本机：`s1c_recfix_lre` +0.0037、`s1c_recfix_s2` +0.0251）相对旧基线全部略差或接近打平，**未显示修复收益**；修复前的 27 条 SSFA 记录（23 主 bench + 4 E0）只能读作 SSFA-without-recency，修复后的记录也不得当作 SSFA/recency 有效的证据；
-5. 逐 token 门控的对照实现（GDN-v2）在高 LR 下发散（NaN），数值稳定性待修；
+5. 逐 token 门控的对照实现（GDN-v2）在高 LR 下发散（NaN）：P114/P114b 在小模型上把第一现场定位到 `GatedLinearAttn2` 的 `wdec` 未来位 `exp` 溢出 → `inf×keep(0)=NaN`；数值保护（指数先 `clamp(max=0)` 再乘 `keep`）因果区逐位不变，8 seed 命中率 4/8→0/8（p≈0.077），生成器已应用；**原尺寸 g9a3_g2 尚未用新 tag 重跑，旧结果仍 NaN/作废**；
 6. 150M 目前只验证到 CPU 全尺寸单步；GPU smoke 已修待跑（截至 2026-12-15 03:15 Kaggle GPU 队列 queued，未实测），尚未开始正式 1.42B token 训练。
 
 ## 9. 许可
