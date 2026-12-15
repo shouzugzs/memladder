@@ -48,7 +48,7 @@ x0 ──► [StateMix 长期状态] ─┬─► A ──► 每层: x = x + α
 | 产物 | 状态 |
 |---|---|
 | 35 主 bench + 6 E0 + 2 recency 控制臂 = 43 条（全部在 Kaggle 免费 CPU 上跑，**0 GPU 配额**） | ✅ `evidence/results.jsonl`（43 条）；E0 原始件 `evidence/isoFLOP_E0/`；另 2 条本机 recency 补充臂在 `evidence/recency_control/raw_local/`（未入 results） |
-| 150M 生产配方（16 层 3:1，149.72M，vocab 9403） | ⚠️ **GPU 20 步 smoke 已在 Tesla T4 跑完**：无 OOM、峰值分配 **6.38GB**、稳态 **~1937 tok/s**（端到端 1823）、ckpt/eval 落盘；**但 fp16 下 4/20 步跳过更新（step 1/10/13/16）**；bf16 干净 20/20 步、稳态 1476 tok/s（端到端 1407）。**T4 上 1937 tok/s 下 1 epoch≈204h，太慢，只作 smoke；正式训练需 A100/H100 + 内核优化**；本机 CPU 全尺寸单步通过。正式 1.42B 训练未开始；证据 `evidence/prod100m_gpu_smoke/` |
+| 150M 生产配方（16 层 3:1，149.72M，vocab 9403） | ⚠️ **GPU 20 步 smoke 已在 Tesla T4 跑完**：无 OOM、峰值分配 **6.38GB**、稳态 **~1937 tok/s**（端到端 1823）、ckpt/eval 落盘；**但 fp16 下 4/20 步跳过更新（step 1/10/13/16）**；bf16 干净 20/20 步、稳态 1476 tok/s（端到端 1407）。**T4 上 1937 tok/s 下 1 epoch≈204h，太慢，只作 smoke；正式训练需 A100/H100 + 内核优化**；本机 CPU 全尺寸单步通过。正式 1.42B 训练未开始；证据 `evidence/prod100m_gpu_smoke/`。**2026-12-15 速度短试（P117 / `evidence/prod100m_speed_trials/`）**：不回滚 3:1 架构，每子块 checkpoint+BS8、FUSED_NORM、SWA fp16、CHUNK=128 后，16 层 149.72M 约 4.5k tok/s；12 层 9G+3A HID=3328（149.68M）约 6.4–6.8k tok/s；12 层 114.29M 约 7.2–7.7k、真实 LR 12 步 val 9.26→8.32。**但 fp16 非有限梯度/跳过步仍未解决，compile 与 profiler 超时，未开始正式训练**。 |
 | 代码域语料 1.42B token（char 9403，unk 3.27e-5） | ✅ 已编码（Kaggle 侧，不落本机） |
 | 100M→300M→1B 从零验证 | ⛔ **算力不够**（≈25 / 80 / 180 GPU 小时） |
 
@@ -73,6 +73,8 @@ x0 ──► [StateMix 长期状态] ─┬─► A ──► 每层: x = x + α
 python code/bench/mk_cpu_combo.py S1C env="HK_SCHED=wsd;HK_LR=1.2e-3" steps=2400   # 12M 单臂（CPU ~5h）
 python code/bench/_ssfa_recency_selftest.py                                       # recency 修复最小自测（exit 0；旧实现见 git 68cb4f8）
 python code/bench/ledger.py                                                        # 前人 Ledger 对照的最小实现（仅对照）
+python code/tools/arch_stats.py --selftest                                         # 历史架构臂自动统计工具自检
+python code/tools/arch_stats.py --top 20 --include-gpu                            # Markdown 汇总（可 --format tsv/json / --out）
 # 生产模型 GPU smoke（Tesla T4）：BS=2 ACC=4 SMOKE=20；fp16 稳态 1937 tok/s（4/20 步跳过）；bf16 干净 1476 tok/s；T4 仅 smoke，正式训练需 A100/H100（见 evidence/prod100m_gpu_smoke/）
 python code/prod100m/train.py
 ```
@@ -89,6 +91,7 @@ project/
 └── code/
     ├── bench/             12M 裁决内核 + ledger.py（前人工作对照实现）
     ├── prod100m/          150M 生产训练 + CPU 评测
+    ├── tools/             历史架构臂自动统计（arch_stats.py）
     └── corpus/            代码语料词表/编码
 ```
 
@@ -100,6 +103,7 @@ project/
 4. SSFA 真实文本未成立；历史 recency 项从未生效（已修）。**4 条控制臂**（Kaggle：`s1c_recfix` +0.0063、`s0_recfix_s2` +0.0197；本机：`s1c_recfix_lre` +0.0037、`s1c_recfix_s2` +0.0251）相对旧基线全部略差或接近打平，**未显示修复收益**；修复前的 27 条 SSFA 记录（23 主 bench + 4 E0）只能读作 SSFA-without-recency，修复后的记录也不得当作 SSFA/recency 有效的证据；
 5. 逐 token 门控的对照实现（GDN-v2）在高 LR 下发散（NaN）：P114/P114b 在小模型上把第一现场定位到 `GatedLinearAttn2` 的 `wdec` 未来位 `exp` 溢出 → `inf×keep(0)=NaN`；数值保护（指数先 `clamp(max=0)` 再乘 `keep`）因果区逐位不变，8 seed 命中率 4/8→0/8（p≈0.077），生成器已应用；**原尺寸 g9a3_g2 尚未用新 tag 重跑，旧结果仍 NaN/作废**；
 6. 150M 的 GPU 20 步 smoke 已在 Tesla T4 上跑完（无 OOM、峰值 6.38GB；fp16 稳态 1937 tok/s 但 4/20 步跳过；bf16 干净 1476 tok/s）；**T4 1 epoch≈204h（bf16≈267h），确实训不完，只作 smoke**；正式训练需 A100/H100 bf16 + 优化内核（GDN/SWA 的 Python 循环、BS=2 太小）；1.42B 正式训练尚未开始。
+7. 2026-12-15 的 prod100m 速度短试只有 12 步、低 LR（warmup 初段）或 WARM=1 的 12 步；tok/s 只能看同轮相对量级（跨节点差异可达数十个百分点），**不是质量/收敛结论**。GDN_DIM=64 与 CHUNK=256 出现大量非有限梯度/跳过步，当前不可用；最好的干净候选仍有 2–8/12 步 warn，数值稳定性未解决；compile 与 torch.profiler 在 T4 上超时。详见 `evidence/prod100m_speed_trials/README.md`。
 
 ## 9. 许可
 

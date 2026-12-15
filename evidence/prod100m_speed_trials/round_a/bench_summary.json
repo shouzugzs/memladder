@@ -1,0 +1,169 @@
+[
+ {
+  "name": "00_baseline_profile",
+  "rc": -9,
+  "wall_s": 1312.3,
+  "config": {
+   "SMOKE": "6",
+   "LOG_EVERY": "3",
+   "BS": "2",
+   "ACC": "4",
+   "PROFILE": "1",
+   "PROFILE_DIR": "/kaggle/working/prof_baseline"
+  },
+  "tok_s": null,
+  "train_tok_s": null,
+  "peak_alloc_gb": null,
+  "peak_reserved_gb": null,
+  "params_m": null,
+  "warns": 1,
+  "log_tail": [
+   "[log 1/6] lr=4.611e-07 loss=9.2499 | tok/s 941 | mem alloc 0.62GB peak 5.16GB",
+   "[log 3/6] lr=9.222e-07 loss=9.2686 | tok/s 1068 | mem alloc 2.44GB peak 6.38GB",
+   "[log 6/6] lr=1.614e-06 loss=9.2276 | tok/s 1106 | mem alloc 2.44GB peak 6.38GB"
+  ],
+  "eval_tail": [
+   "[eval] step 6 val_loss=nan val_bpc=nan best=1000000000.00000@0"
+  ]
+ },
+ {
+  "name": "01_baseline",
+  "rc": 0,
+  "wall_s": 59.3,
+  "config": {
+   "SMOKE": "12",
+   "LOG_EVERY": "4",
+   "BS": "2",
+   "ACC": "4"
+  },
+  "tok_s": 2161,
+  "train_tok_s": 2161,
+  "peak_alloc_gb": 6.378,
+  "peak_reserved_gb": 6.556,
+  "params_m": 149.718,
+  "warns": 2,
+  "log_tail": [
+   "[log 1/12] lr=4.611e-07 loss=9.2499 | tok/s 1588 | mem alloc 0.62GB peak 5.16GB",
+   "[log 4/12] lr=1.153e-06 loss=9.2594 | tok/s 2057 | mem alloc 2.44GB peak 6.38GB",
+   "[log 8/12] lr=2.075e-06 loss=9.2220 | tok/s 2165 | mem alloc 2.44GB peak 6.38GB",
+   "[log 12/12] lr=2.997e-06 loss=9.2152 | tok/s 2215 | mem alloc 2.44GB peak 6.38GB"
+  ],
+  "eval_tail": [
+   "[eval] step 12 val_loss=9.23101 val_bpc=13.3175 best=9.23101@12"
+  ]
+ },
+ {
+  "name": "02_ckpt_bs8_acc1",
+  "rc": 0,
+  "wall_s": 33.0,
+  "config": {
+   "SMOKE": "12",
+   "LOG_EVERY": "4",
+   "BS": "8",
+   "ACC": "1",
+   "CKPT_ACT": "1"
+  },
+  "tok_s": 3537,
+  "train_tok_s": 3537,
+  "peak_alloc_gb": 3.707,
+  "peak_reserved_gb": 4.259,
+  "params_m": 149.718,
+  "warns": 6,
+  "log_tail": [
+   "[log 1/12] lr=4.611e-07 loss=9.2498 | tok/s 2950 | mem alloc 0.62GB peak 2.50GB",
+   "[log 4/12] lr=1.153e-06 loss=9.2589 | tok/s 3452 | mem alloc 2.43GB peak 3.71GB",
+   "[log 8/12] lr=2.075e-06 loss=9.2405 | tok/s 3581 | mem alloc 2.43GB peak 3.71GB",
+   "[log 12/12] lr=2.997e-06 loss=9.2291 | tok/s 3596 | mem alloc 2.43GB peak 3.71GB"
+  ],
+  "eval_tail": [
+   "[eval] step 12 val_loss=9.24249 val_bpc=13.3341 best=9.24249@12"
+  ]
+ },
+ {
+  "name": "03_ckpt_bs8_acc1_norm_swa",
+  "rc": 0,
+  "wall_s": 30.2,
+  "config": {
+   "SMOKE": "12",
+   "LOG_EVERY": "4",
+   "BS": "8",
+   "ACC": "1",
+   "CKPT_ACT": "1",
+   "FUSED_NORM": "1",
+   "SWA_FP16": "1"
+  },
+  "tok_s": 3909,
+  "train_tok_s": 3909,
+  "peak_alloc_gb": 3.662,
+  "peak_reserved_gb": 4.314,
+  "params_m": 149.718,
+  "warns": 3,
+  "log_tail": [
+   "[log 1/12] lr=4.611e-07 loss=9.2490 | tok/s 3073 | mem alloc 2.43GB peak 3.03GB",
+   "[log 4/12] lr=1.153e-06 loss=9.2606 | tok/s 3777 | mem alloc 2.43GB peak 3.66GB",
+   "[log 8/12] lr=2.075e-06 loss=9.2205 | tok/s 3929 | mem alloc 2.43GB peak 3.66GB",
+   "[log 12/12] lr=2.997e-06 loss=nan | tok/s 3966 | mem alloc 1.83GB peak 3.66GB"
+  ],
+  "eval_tail": [
+   "[eval] step 12 val_loss=9.24564 val_bpc=13.3386 best=9.24564@12"
+  ]
+ },
+ {
+  "name": "04_ckpt_bs8_acc2_norm_swa",
+  "rc": 0,
+  "wall_s": 60.4,
+  "config": {
+   "SMOKE": "12",
+   "LOG_EVERY": "4",
+   "BS": "8",
+   "ACC": "2",
+   "CKPT_ACT": "1",
+   "FUSED_NORM": "1",
+   "SWA_FP16": "1"
+  },
+  "tok_s": 3568,
+  "train_tok_s": 3568,
+  "peak_alloc_gb": 4.214,
+  "peak_reserved_gb": 4.779,
+  "params_m": 149.718,
+  "warns": 6,
+  "log_tail": [
+   "[log 1/12] lr=9.217e-07 loss=9.2584 | tok/s 3599 | mem alloc 2.43GB peak 3.03GB",
+   "[log 4/12] lr=2.304e-06 loss=9.2425 | tok/s 3982 | mem alloc 2.43GB peak 4.21GB",
+   "[log 8/12] lr=4.147e-06 loss=nan | tok/s 3831 | mem alloc 1.83GB peak 4.21GB",
+   "[log 12/12] lr=5.991e-06 loss=9.2322 | tok/s 3595 | mem alloc 2.43GB peak 4.21GB"
+  ],
+  "eval_tail": [
+   "[eval] step 12 val_loss=nan val_bpc=nan best=1000000000.00000@0"
+  ]
+ },
+ {
+  "name": "05_ckpt_bs16_acc1_norm_swa",
+  "rc": 0,
+  "wall_s": 53.3,
+  "config": {
+   "SMOKE": "12",
+   "LOG_EVERY": "4",
+   "BS": "16",
+   "ACC": "1",
+   "CKPT_ACT": "1",
+   "FUSED_NORM": "1",
+   "SWA_FP16": "1"
+  },
+  "tok_s": 4092,
+  "train_tok_s": 4092,
+  "peak_alloc_gb": 5.376,
+  "peak_reserved_gb": 6.073,
+  "params_m": 149.718,
+  "warns": 3,
+  "log_tail": [
+   "[log 1/12] lr=9.217e-07 loss=9.2584 | tok/s 3666 | mem alloc 2.43GB peak 4.17GB",
+   "[log 4/12] lr=2.304e-06 loss=nan | tok/s 4061 | mem alloc 1.83GB peak 5.38GB",
+   "[log 8/12] lr=4.147e-06 loss=nan | tok/s 4108 | mem alloc 1.83GB peak 5.38GB",
+   "[log 12/12] lr=5.991e-06 loss=9.1980 | tok/s 4127 | mem alloc 2.43GB peak 5.38GB"
+  ],
+  "eval_tail": [
+   "[eval] step 12 val_loss=nan val_bpc=nan best=1000000000.00000@0"
+  ]
+ }
+]

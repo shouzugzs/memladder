@@ -1,0 +1,23 @@
+[smoke] SMOKE=12：只跑 12 步（不影响 eval.json 里的 steps 字段口径说明）
+[env] device=cuda amp=fp16 seq=1024 bs=8 acc=1 lr=4.0e-04 min_lr=3.0e-05 sched=wsd warm=1735 steps=173507 layers=16 d=768 hid=2048 heads=12 pat=GGGAGGGAGGGAGGGA
+[data] train=/kaggle/input/notebooks/shouzugzs/vmlm-code-ids-prep/ids/train.u16 (1421374609 tok, hi=1421373583) val=/kaggle/input/notebooks/shouzugzs/vmlm-code-ids-prep/ids/val.u16 (8 windows) tok/step=8192
+[model] params=121.41M  (emb=7.22M tied)  gdn_dim=64 chunk=128
+[gpu] Tesla T4 | total=15.64GB | cc=7.5
+[warn] step 1 非有限值 loss=nan gnorm=nan -> skip update
+[log 1/12] lr=4.611e-07 loss=nan | tok/s 4885 | mem alloc 0.51GB peak 2.28GB
+[warn] step 2 非有限值 loss=nan gnorm=nan -> skip update
+[warn] step 3 非有限值 loss=nan gnorm=nan -> skip update
+[warn] step 4 非有限值 loss=nan gnorm=nan -> skip update
+[log 4/12] lr=1.153e-06 loss=nan | tok/s 6408 | mem alloc 0.51GB peak 2.29GB
+[warn] step 5 非有限值 loss=nan gnorm=nan -> skip update
+[warn] step 6 非有限值 loss=nan gnorm=nan -> skip update
+[warn] step 7 非有限值 loss=nan gnorm=nan -> skip update
+[warn] step 8 非有限值 loss=9.265560150146484 gnorm=nan -> skip update
+[log 8/12] lr=2.075e-06 loss=9.2656 | tok/s 6721 | mem alloc 0.51GB peak 2.29GB
+[warn] step 9 非有限值 loss=nan gnorm=nan -> skip update
+[warn] step 10 非有限值 loss=nan gnorm=nan -> skip update
+[warn] step 11 非有限值 loss=9.2637939453125 gnorm=nan -> skip update
+[log 12/12] lr=2.997e-06 loss=9.2648 | tok/s 6781 | mem alloc 1.99GB peak 2.47GB
+[eval] step 12 val_loss=nan val_bpc=nan best=1000000000.00000@0
+[done] {"best_val": 1000000000.0, "best_val_bpc": 1442695040.8889635, "tok_s": 6660, "hours": 0.005, "params_m": 121.406, "steps_done": 12, "truncated": false}
+[done] -> /kaggle/working/results/41_c128_gdndim64.json

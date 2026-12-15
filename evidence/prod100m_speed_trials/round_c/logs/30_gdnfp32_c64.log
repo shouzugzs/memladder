@@ -1,0 +1,14 @@
+[smoke] SMOKE=12：只跑 12 步（不影响 eval.json 里的 steps 字段口径说明）
+[env] device=cuda amp=fp16 seq=1024 bs=8 acc=1 lr=4.0e-04 min_lr=3.0e-05 sched=wsd warm=1735 steps=173507 layers=16 d=768 hid=2048 heads=12 pat=GGGAGGGAGGGAGGGA
+[data] train=/kaggle/input/notebooks/shouzugzs/vmlm-code-ids-prep/ids/train.u16 (1421374609 tok, hi=1421373583) val=/kaggle/input/notebooks/shouzugzs/vmlm-code-ids-prep/ids/val.u16 (8 windows) tok/step=8192
+[model] params=149.72M  (emb=7.22M tied)  gdn_dim=128 chunk=64
+[gpu] Tesla T4 | total=15.64GB | cc=7.5
+[warn] step 1 非有限值 loss=nan gnorm=nan -> skip update
+[log 1/12] lr=4.611e-07 loss=nan | tok/s 2115 | mem alloc 0.62GB peak 2.62GB
+[log 4/12] lr=1.153e-06 loss=9.2590 | tok/s 2767 | mem alloc 2.43GB peak 3.83GB
+[warn] step 7 非有限值 loss=nan gnorm=nan -> skip update
+[log 8/12] lr=2.075e-06 loss=9.2234 | tok/s 2919 | mem alloc 2.43GB peak 3.83GB
+[log 12/12] lr=2.997e-06 loss=9.2140 | tok/s 2976 | mem alloc 2.43GB peak 3.83GB
+[eval] step 12 val_loss=9.23946 val_bpc=13.3297 best=9.23946@12
+[done] {"best_val": 9.239463806152344, "best_val_bpc": 13.329728613609053, "tok_s": 2891, "hours": 0.011, "params_m": 149.718, "steps_done": 12, "truncated": false}
+[done] -> /kaggle/working/results/30_gdnfp32_c64.json

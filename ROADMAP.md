@@ -46,7 +46,7 @@
 
 | 级 | 结构 | 词表 | token | 上下文 | 备注 |
 |---|---|---|---|---|---|
-| G1 150M | 16 层，D=768，FFN 2048，3:1（12 GDN + 4 SWA） | char 9,403 | 1.42B | 1024 | GPU smoke 已跑（T4 20 步、6.38GB；fp16 1937 tok/s 但 4/20 跳过；bf16 干净 1476 tok/s）；T4 1 epoch≈204h 太慢，正式训练需 A100/H100 + 优化；未开始 |
+| G1 150M | 16 层，D=768，FFN 2048，3:1（12 GDN + 4 SWA） | char 9,403 | 1.42B | 1024 | GPU smoke 已跑（T4 20 步、6.38GB；fp16 1937 tok/s 但 4/20 跳过；bf16 干净 1476 tok/s）；T4 1 epoch≈204h 太慢，正式训练需 A100/H100 + 优化；未开始。**2026-12-15 短试**（P117 / `evidence/prod100m_speed_trials/`）：不回滚 3:1；16 层约 4.5k、12 层 HID=3328 149.68M 约 6.4–6.8k、12 层 114.29M 约 7.2–7.7k（真实 LR 12 步 val 9.26→8.32）；但 fp16 非有限梯度/跳过步仍在，compile/profiler 超时，仅短跑量级，未正式训练 |
 | G2 500M | 20 层，D=1024，FFN 2.7D，3:1 + **跨层共享记忆首上规模** | **BPE 32k** | 50B | 2048–4096 | L2 的规模验证点 |
 | G3 1B-MoE | 16 层，D=1280，MoE FFN 8 取 2（激活 ≈0.4B）+ 3:1 | BPE 32k | 50B | 4096 | **1B-MoE 打 4–5B** |
 | G4 8B-MoE | 24 层，D=1536，MoE FFN 32 取 2 + 共享专家（激活 ≈0.8–1B / 总参 ≈8B）+ 3:1 | BPE 32k/64k | 500B | 8192–16384 | **8B-MoE 打 24B** |
@@ -140,7 +140,7 @@
 3. **跨层共享规模失效**：G2 失守 → 退层型混合，叙事从"架构创新"降为"更省的混合架构"。
 4. **分词切换成本**：BPE 32k 后历史 char 级结论不可直接比，保留 12M char bench 作架构判决基准。
 5. **对手迭代**：Qwen/MiniCPM 半年一版，"1B 打 4–5B / 8B 打 24B"的窗口期短。
-6. **审计遗留**：12M iso-FLOP E0 已补录进机器可读证据并归档原始件（2026-12-14 晚）；T=2048 需注明实际参数口径 r≈1.97/1.89。SSFA recency bug 已修；4 条控制臂（Kaggle 2 + 本机 2）相对旧基线 Δ+0.0037…+0.0251（全部略差或接近打平、单 seed、未显示修复收益；证据 `evidence/recency_control/`）；150M GPU 20 步 smoke 已跑完（T4、无 OOM、峰值 6.38GB；fp16 1937 tok/s 但 4/20 步跳过，bf16 干净 1476 tok/s）；**T4 1 epoch≈204h 太慢，只作 smoke，正式训练需 A100/H100 + 优化内核**（见 `evidence/prod100m_gpu_smoke/`）；正式 1.42B token 训练与 prior work 对照仍待做。
+6. **审计遗留**：12M iso-FLOP E0 已补录进机器可读证据并归档原始件（2026-12-14 晚）；T=2048 需注明实际参数口径 r≈1.97/1.89。SSFA recency bug 已修；4 条控制臂（Kaggle 2 + 本机 2）相对旧基线 Δ+0.0037…+0.0251（全部略差或接近打平、单 seed、未显示修复收益；证据 `evidence/recency_control/`）；150M GPU 20 步 smoke 已跑完（T4、无 OOM、峰值 6.38GB；fp16 1937 tok/s 但 4/20 步跳过，bf16 干净 1476 tok/s）；**T4 1 epoch≈204h 太慢，只作 smoke，正式训练需 A100/H100 + 优化内核**（见 `evidence/prod100m_gpu_smoke/`）；正式 1.42B token 训练与 prior work 对照仍待做。**2026-12-15 短试**：GDN_DIM=64 / CHUNK=256 非有限梯度频发，当前不可用；CHUNK=128 + FFN-only checkpoint + 12 层（114.29M 或 HID=3328 的 149.68M）是最有希望的干净方向，但只有 12 步、无质量结论（`evidence/prod100m_speed_trials/`）。
 
 ---
 
