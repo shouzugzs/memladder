@@ -164,7 +164,7 @@ StateMix + HoloScan + 中层一次 SSFA，逐层 GDN 对照含 9 GDN + 3 全注�
 | 训练 | WSD：LR 4e-4 → 3e-5，AdamW，clip 1.0，bf16，1 epoch ≈ 173,507 步 |
 | 评测 | 全部在 CPU 上 fp32 复算（与训练解耦），保留 eval 集与脚本 hash |
 
-> **GPU smoke 实测（2026-12-15 05:30，Tesla T4）**：BS=2×ACC=4、fp16+GradScaler、20 步；无 OOM，20/20 步完成，峰值分配 **6.38GB**、稳态 **1937 tok/s**（端到端 1823）、ckpt/eval 落盘（`best_val=9.17723`）。**但 4/20 步因非有限 loss/gnorm 跳过更新（step 1/10/13/16）**，loss 9.2499→9.1778；fp16 稳定性未过门。v8 复现同样跳过步与 loss。T4 仅作 smoke（1 epoch 约 204h），正式 1.42B 训练尚未开始；证据 `evidence/prod100m_gpu_smoke/`。
+> **GPU smoke 实测（2026-12-15，Tesla T4）**：BS=2×ACC=4、20 步；无 OOM，峰值分配 **6.38GB**。**fp16**：稳态 **1937 tok/s**（端到端 1823），但 4/20 步因非有限 loss/gnorm 跳过更新（step 1/10/13/16，v8 复现），`best_val=9.17723`。**bf16**：20/20 步干净无跳过，稳态 **1476 tok/s**（端到端 1407），`best_val=9.17923`。**T4 上 1 epoch≈204h（fp16）/267h（bf16），确实太慢，只作 smoke**；`run_scnet` 的 `34000 tok/s` 是示例值非实测。正式 1.42B 训练需 A100/H100 bf16 + 优化内核（GDN/SWA Python 循环、BS=2 太小、无 compile/fused kernel）；尚未开始。证据 `evidence/prod100m_gpu_smoke/`。
 
 ## 6. 局限
 
@@ -173,7 +173,7 @@ StateMix + HoloScan + 中层一次 SSFA，逐层 GDN 对照含 9 GDN + 3 全注�
 3. "跨层共享"仅 12M 证据；同配方对照非单变量共享消融；最接近 prior work 是 uTTT / LPT / Reuse Transformers / LISA / Perceiver / DenseFormer，我们只是固定大小 depth-0 读出 + 两标量读的受限配置，不能宣称首创，也未与其做对照（见 `RELATED_WORK.md`）；
 4. 语料为代码域 char 级，外推到自然语言需重测；
 5. SSFA 真实文本未成立；历史 recency 距离项恒 0（已修）。4 条控制臂（2 Kaggle + 2 本机）相对旧基线 Δ +0.0037…+0.0251，全部略差/打平，未显示修复收益；修复前 27 条 SSFA 记录（23 主 bench + 4 E0）只能读作 SSFA-without-recency，修复后的记录也不得当作 SSFA/recency 有效的证据；
-6. 150M 的 GPU 20 步 smoke 已在 Tesla T4 上跑完（无 OOM、峰值 6.38GB、稳态 ~1937 tok/s），但 fp16 下 4/20 步跳过更新（step 1/10/13/16），**稳定性未过门**；T4 仅作 smoke，1.42B 正式训练尚未开始。
+6. 150M 的 GPU 20 步 smoke 已在 Tesla T4 上跑完（fp16 1937 tok/s 但 4/20 步跳过；bf16 干净 1476 tok/s）；**T4 1 epoch≈204h/267h，太慢，只作 smoke；正式训练需 A100/H100 + 优化内核**；1.42B 正式训练尚未开始。
 
 ## 7. 需要的实验（按信息量排序）
 

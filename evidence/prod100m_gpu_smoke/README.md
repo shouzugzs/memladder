@@ -1,7 +1,7 @@
 # 150M（149.72M）生产模型 GPU smoke — 实测结果（2026-12-15 05:30）
 
-> **状态：20 步 smoke 在 Kaggle Tesla T4 上跑完（无 OOM，ckpt/eval 已落盘）；但 fp16 下 4/20 步因非有限 loss/grad 跳过更新（step 1/10/13/16）——“能跑通、显存/吞吐已实测”，但 fp16 训练稳定性尚未过门。** 正式 1.42B token 训练尚未开始。
-> 原始输出：`smoke.json`（v9，带 GPU 型号）与 `train.log`；v8 复现件 `smoke_v8.json` / `train_v8.log`。
+> **状态：20 步 smoke 在 Kaggle Tesla T4 上跑完（无 OOM，ckpt/eval 已落盘）。fp16 下 4/20 步因非有限 loss/grad 跳过更新（1937 tok/s 稳态）；bf16 下 20/20 步干净、无跳过（1476 tok/s 稳态）。T4 太慢，只作 smoke：1.42B token 在 1937 tok/s 下≈204h、在 1476 tok/s 下≈267h；正式训练必须上 A100/H100 并优化内核；`run_scnet.md` 里的 `tok/s 34000` 是示例值、不是实测。** 正式 1.42B token 训练尚未开始。
+> 原始输出：`smoke.json` / `train.log`（fp16 v9）、`smoke_bf16.json` / `train_bf16.log`（bf16 v10）、`smoke_v8.json` / `train_v8.log`（v8 复现）。
 
 ## 1. 实测结果（v9：`shouzugzs/vmlm-prod100m-smoke-c`）
 
@@ -24,7 +24,7 @@
 - **已证明**：149.72M 模型能在 15.64GB Tesla T4 上以 BS=2×ACC=4/fp16 完成 20 步前向+反向+评测+ckpt 保存；峰值显存 6.38GB；稳态 ~1.9k tok/s。v5 的 bs8 OOM 与 v6/v7 的 fp16 Half 溢出（`_sink_attn` 的 `-1e9` 掩码；v8 起 attention 改 fp32 并显式关内层 autocast）均已解决（见 `attempts.md`）。
 - **未通过**：fp16 下 **4/20 步跳过更新**（含第 1 步），loss 下降幅度很小（9.2499→9.1778）；“跑完 20 步”不等于“训练稳定/收敛”。可能原因：GradScaler 初始 scale 65536 对 150M 模型偏高、fp16 前向/反向偶发溢出，以及非有限步只 `scaler.update()` 不放大的处理；**尚未针对 fp16 稳定性做修复/重跑**（T4 无原生 bf16，正式训练建议用 A100/H100 的 bf16，或降低 init scale 后重测）。
 - **T4 只适合作 smoke**：按稳态 1,937 tok/s，1.42B token 纯训练约 **204 小时**（加 eval/ckpt 约 216h），免费 T4 周配额不现实；正式训练需要更大显存/bf16 卡（A100/H100 等）。尚未开始 1.42B 正式训练。
-- bf16 smoke（`vlm-prod100m-smoke-bf16`，同样 BS=2×ACC=4、DTYPE=bf16、无 scaler，新 slug）于 05:35 push；若完成，结果另补。**在它出结果前，不声称 fp16 稳定或 bf16 已验证。**
+- bf16 smoke（`vmlm-prod100m-smoke-bf16`，同样 BS=2×ACC=4、DTYPE=bf16、无 scaler，新 slug）已完成：**20/20 步、无 `[warn]`、无跳过**；稳态 1476 tok/s、端到端 1407、峰值 6.382GB、`best_val=9.17923`。即 fp16 的跳过步是 fp16 特有；但 T4 上 bf16 更慢（T4 无原生 bf16）。**T4 仍只作 smoke，正式训练需 A100/H100。**
 
 ## 3. 失败链回顾（旧版本；详见 `attempts.md`）
 
@@ -35,7 +35,7 @@
 | v7 | attention 输入转 fp32 但未关 autocast | 同处仍 Half overflow（einsum 被 autocast 降 fp16） |
 | v8 | attention 在 fp32 + 显式 `autocast(enabled=False)` 内层 | **20/20 步完成，4/20 跳过更新**；tok_s 1935、峰值 6.38GB |
 | v9 | v8 + `[gpu]` 型号/显存日志 + 输出字段；显式请求 `machineShape=NvidiaTeslaP100`（实际分到 **Tesla T4**） | **20/20 步完成，4/20 跳过更新**；稳态 1937 tok/s、峰值 6.378GB；本文主证据 |
-| v10 | bf16, BS=2×ACC=4（新 slug `vmlm-prod100m-smoke-bf16`） | 05:35 push 后 queued；结果待补 |
+| v10 | bf16, BS=2×ACC=4（新 slug `vmlm-prod100m-smoke-bf16`） | **20/20 步完成**，无 `[warn]`；稳态 1476 tok/s、端到端 1407；峰值 6.382GB；`best_val=9.17923` | 不跳过但比 T4 上 fp16 慢（T4 无原生 bf16）；见 `smoke_bf16.json` |
 
 ## 4. 文件
 
@@ -48,9 +48,11 @@ evidence/prod100m_gpu_smoke/
 ├── train.log              v9 解码日志（2383 B）
 ├── smoke_v8.json          v8 官方输出（1476 B）
 ├── train_v8.log           v8 解码日志（2510 B）
+├── smoke_bf16.json        v10 bf16 官方输出（1561 B）
+├── train_bf16.log         v10 bf16 解码日志（2289 B）
 └── code_snapshot/train.py v9 内核代码快照（= _opt/prod100m/k2_smoke_c/train.py）
 ```
 
-- sha256（前 16 位）：`smoke.json 511c14ea…`、`train.log 53cd9b51…`、`smoke_v8.json 31d0691a…`、`train_v8.log ec3825be…`；内核代码 `a172e78c…`（v9）。
+- sha256（前 16 位）：`smoke.json 511c14ea…`、`train.log 53cd9b51…`、`smoke_v8.json 31d0691a…`、`train_v8.log ec3825be…`、`smoke_bf16.json 9b855b38…`、`train_bf16.log 496700df…`；内核代码 `a172e78c…`（v9）。
 - 命令复算：在 `config.json` 的 `smoke_env` 下运行 `code/prod100m/train.py`（T4：`BS=2 ACC=4 DTYPE=fp16 SMOKE=20`）；`smoke.json` 的 `gpu_name/tok_s/train_tok_s/peak_alloc_gb/peak_reserved_gb` 为直接字段。
 - 边界：20 步 smoke 只验证“能跑/显存/吞吐/存盘”，不是收敛或稳定性证明；正式训练未开始。

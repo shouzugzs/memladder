@@ -1,5 +1,5 @@
 {
- "status": "completed_20_steps_with_fp16_skips",
+ "status": "completed_20_steps_fp16_skips_bf16_clean",
  "as_of": "2026-12-15 05:30 +0800",
  "kaggle_ref_primary": "shouzugzs/vmlm-prod100m-smoke-c",
  "kaggle_ref_original": "shouzugzs/vmlm-prod100m-smoke",
@@ -109,5 +109,22 @@
   ],
   "skipped_count": 4,
   "notes": "20/20 steps finished, no OOM, ckpt(1797MB)+eval saved; but 4/20 optimizer updates skipped due non-finite loss/gnorm (fp16). v8 (no GPU log) reproduced identical skips/loss, tok_s 1935."
+ },
+ "bf16_measured": {
+  "ref": "shouzugzs/vmlm-prod100m-smoke-bf16",
+  "gpu_name": "Tesla T4",
+  "gpu_total_gb": 15.636,
+  "steps_done": 20,
+  "tok_s_end_to_end": 1407,
+  "train_tok_s": 1407,
+  "steady_log_tok_s": 1476,
+  "peak_alloc_gb": 6.382,
+  "peak_reserved_gb": 6.558,
+  "best_val": 9.179234266281128,
+  "best_val_bpc": 13.242835755121826,
+  "amp": "bf16",
+  "scaler": false,
+  "skipped_steps": [],
+  "notes": "20/20 steps clean, no non-finite warnings; slower than fp16 on T4 (1476 vs 1937 steady)."
  }
 }
